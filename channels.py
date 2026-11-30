@@ -1,24 +1,22 @@
-"""Phone numbers by traffic channel (action item 18).
+"""Fixed phone numbers for traffic with no click (action item 18, as agreed with Jeff on 30 Nov 2026).
 
-One number per channel (search, CTV, push, email) so every call shows which channel it came from and what the buyer pays for it.
-Each channel gets its own publisher in Ringba on the brand's campaign, with its own number; the buyers (targets) and their static bids stay
-as they are. The landing page picks the channel from ?ch= (or utm_medium) and shows that channel's number; any other visitor keeps the
-ring-pool number from the brand's DNI tag.
+Click traffic (search, push, pop, native, email) needs no fixed numbers: the Ringba ring pool gives each visitor their own number tied to the
+Everflow click ID, so every call is credited to its publisher, campaign and sub IDs. Split those channels with Everflow campaign IDs or sub IDs.
+Fixed numbers are only for calls with no click:
+- the brand's main number (brands.csv "phone"), for the homepage, direct and organic calls;
+- a CTV number (DID), shown on screen in the ad. A CTV viewer who visits the page with ?ch=ctv sees the same number.
 
-Config: data/snippets/<slug>/channels.json, {"dni": "<the DNI script tag>", "channels": {"search": {"number": "(888) 555-0100", "ready": true}, ...}}.
-A channel only goes on the page once "ready" is true, which means its number is attached to the campaign in Ringba; until then its visitors see
-the pool number, so no call is ever sent to a number that does not ring. Run `python channels.py <slug>` to rewrite ringba_snippet.html."""
+Config: data/snippets/<slug>/channels.json, {"dni": "<the DNI script tag>", "channels": {"ctv": {"number": "(888) 555-0100", "ready": true}}}.
+A channel goes on the page only once "ready" is true (its number is attached to the campaign in Ringba and tested); until then every visitor
+gets the ring-pool number, so no one is shown a number that does not ring. Run `python channels.py <slug>` to rewrite ringba_snippet.html."""
 import json
 import re
 import sys
 
 import paths
 
-CHANNELS = {
-    "search": ("Search", ("search", "cpc", "ppc", "sem", "google", "bing")),
+CHANNELS = {  # traffic with no click; click traffic is split in Everflow instead
     "ctv": ("CTV", ("ctv", "ott", "tv", "streaming")),
-    "push": ("Push", ("push", "inpage", "in-page", "pop", "popunder", "native")),
-    "email": ("Email", ("email", "newsletter", "mail")),
 }
 
 
