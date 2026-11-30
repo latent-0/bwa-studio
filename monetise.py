@@ -7,6 +7,8 @@
      (tested 30 Nov 2026: other inventory types fall back to life). Swap in a click buyer here when one is signed.
    The call number (Ringba pool) stays on every step: calls are the first conversion for every brand.
 2. /tips: add-on tips content for the brand's cover types, each tip ending in "See my quotes" and the call button.
+3. /game: "Myth or fact?", a 30-second quiz game (5 cards per cover type) that ends in "See my quote" and the call button.
+   /embed.js puts the game on any publisher's site: <div data-bw-game></div><script src="https://lp.<brand domain>/embed.js" async></script>
 
 Pages are written into each built site folder by build_sites.py (write_pages), next to the legal pages, and use the site's own footer."""
 import html
@@ -191,8 +193,120 @@ def tips_page(brand, head_extra="", footer=""):
     jump = " &middot; ".join(f'<a href="#{k}">{e(LABEL[k])}</a>' for k in prods) if len(prods) > 1 else ""
     body = (f'<h1>Tips from {e(brand["name"])}</h1><p class="lead">Plain answers to the questions people ask most, so you can buy with confidence.'
             f'{(" Jump to: " + jump) if jump else ""}</p>{secs}'
+            f'<div class="talk"><p>Think you know it all? Try our 30-second myth or fact quiz.</p><a class="see" href="game">Play myth or fact</a></div>'
             f'<p class="disc">General information only, not financial or legal advice. Talk to an insurance professional about your own situation.</p>')
     return _shell(brand, "Tips", f"Helpful tips from {brand['name']} before you buy {LABEL[prods[0]].lower()}.", body, head_extra, footer)
+
+
+# ---------------------------------------------------------------- embeddable game: Myth or Fact
+# Each card: (statement, is_fact, short explanation). Kept to general, well-established points; no prices, promises or guarantees.
+CARDS = {
+    "life": [("Term life usually costs less than whole life for the same amount of cover.", True, "Term covers a set number of years, so it is usually the cheaper way to get a large amount of cover."),
+             ("Every life insurance policy needs a medical exam.", False, "Many policies only ask health questions, with no exam."),
+             ("Your age affects the price of life insurance.", True, "Prices are based partly on age, so the same policy often costs more the longer you wait."),
+             ("Only parents need life insurance.", False, "Anyone with a mortgage, debts or someone who relies on their income can benefit."),
+             ("A wrong answer on the application can cause problems with a claim.", True, "Answer honestly. Mistakes can delay a claim or cancel the policy.")],
+    "final": [("Final expense cover is meant to pay for funeral and end-of-life costs.", True, "That is what it is sized for, so family is not left with the bill."),
+              ("Every final expense plan needs a medical exam.", False, "Many plans ask a few health questions instead of an exam."),
+              ("On many plans, the monthly price stays the same for life.", True, "Many final expense plans lock the premium in. Check the plan you choose."),
+              ("Some plans phase in full cover over the first years.", True, "Some pay in full from day one, others phase it in. Ask which applies."),
+              ("Your family will automatically know your policy exists.", False, "Tell your beneficiary about the policy and where to find it.")],
+    "health": [("You can usually only buy a marketplace plan during open enrollment.", True, "Outside open enrollment you need a qualifying life event, such as moving."),
+               ("The monthly premium is the only cost that matters.", False, "Deductibles, copays and the out-of-pocket maximum matter too."),
+               ("Moving to a new area can let you enroll outside open enrollment.", True, "A move is one of the life events that can open a special enrollment period."),
+               ("Every health plan covers every doctor.", False, "Plans have networks. Check your doctors before you choose."),
+               ("Your income can affect what you pay for a marketplace plan.", True, "Depending on income and household size, you may pay less each month.")],
+    "auto": [("Last year's cheapest insurer is always the cheapest this year.", False, "Prices change. It pays to compare every year."),
+             ("A higher deductible usually lowers your premium.", True, "You pay less each month, but more if you make a claim."),
+             ("Red cars cost more to insure.", False, "Insurers price on the car, the driver and the area, not the paint colour."),
+             ("Bundling home and auto can lower the price with many insurers.", True, "Many insurers discount when both policies are on one account."),
+             ("A speeding ticket can raise your rate for several years.", True, "Tickets and accidents usually affect rates for a few years.")],
+    "home": [("Standard home insurance usually covers flood damage.", False, "Flood cover is normally a separate policy."),
+             ("Your cover should match the cost to rebuild, not the market value.", True, "Rebuilding can cost more or less than the home would sell for."),
+             ("A home inventory makes a claim easier.", True, "Photos or a video of your belongings speed claims up."),
+             ("Smoke detectors and deadbolts can earn discounts with some insurers.", True, "Safety features can lower the price with some insurers."),
+             ("Earthquake damage is included in most standard policies.", False, "Earthquakes are usually excluded and need separate cover.")],
+}
+
+GAME_CSS = """
+.gwrap{max-width:560px;margin:0 auto}.gtop{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px;font-size:14px;color:#6b7280}
+.gtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.gtabs button{border:1.5px solid #ddd8cd;background:#fff;border-radius:999px;padding:7px 14px;font:500 14px Inter,sans-serif;cursor:pointer}
+.gtabs button.on{border-color:var(--p);background:var(--p);color:#fff}
+.gcard{position:relative;background:#fff;border:1px solid #e7e3da;border-radius:20px;padding:28px 24px;min-height:230px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35);transition:transform .25s,opacity .25s}
+.gcard.out{transform:translateX(-30px) rotate(-3deg);opacity:0}.gq{font:600 21px/1.35 Poppins,Inter,sans-serif;color:#14171c;margin:0 0 18px}
+.gbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gbtns button{height:54px;border-radius:14px;border:0;font:600 17px Inter,sans-serif;cursor:pointer;transition:transform .15s}
+.gbtns button:active{transform:scale(.97)}.gm{background:#fde7e7;color:#a61b1b}.gf{background:#e2f5ea;color:#11643a}
+.gfb{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;font-size:15px}.gfb.ok{display:block;background:#e2f5ea;color:#11643a}.gfb.no{display:block;background:#fff4e0;color:#7a4a00}
+.gnext{margin-top:12px;height:46px;border:0;border-radius:12px;background:var(--p);color:#fff;font:600 15px Inter,sans-serif;padding:0 20px;cursor:pointer;display:none}
+.gdots{display:flex;gap:6px}.gdots i{width:9px;height:9px;border-radius:50%;background:#e2ddd2}.gdots i.ok{background:#1f9d5a}.gdots i.no{background:#e0a100}.gdots i.cur{outline:2px solid var(--p);outline-offset:1px}
+.gend{text-align:center;display:none}.gend .big{font:600 52px/1 Poppins,sans-serif;color:var(--p);margin:6px 0}
+.gend .ctas{justify-content:center}.burst{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:20px}
+.burst b{position:absolute;width:8px;height:12px;top:-12px;animation:fall 1.4s ease-in forwards}@keyframes fall{to{transform:translateY(320px) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.gcard,.burst b{transition:none;animation:none}}
+html:has(body.embed){background:transparent}body.embed{background:#fff;border-radius:18px;margin:0;color-scheme:light}body.embed main{padding:14px 4px}
+"""
+
+GAME_JS = r"""
+var embed=/[?&]embed=1/.test(location.search);
+if(embed){document.body.classList.add('embed');var h=document.querySelector('header.top');if(h)h.style.display='none';var f=document.querySelector('footer');if(f)f.style.display='none';var g=document.getElementById('gh');g.style.fontSize='26px';g.style.marginTop='6px';}
+var topic=Object.keys(C.cards)[0],deck=[],i=0,score=0,res=[];
+function $(x){return document.getElementById(x)}
+function shuffle(a){for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[k];a[k]=t;}return a;}
+function size(){if(embed&&parent!==window){var m=document.querySelector('main');parent.postMessage({bwGame:1,h:Math.ceil(m.getBoundingClientRect().bottom+window.scrollY+12)},'*');}}
+function dots(){$('gdots').innerHTML=deck.map(function(_,n){return '<i class="'+(res[n]===true?'ok':res[n]===false?'no':n===i?'cur':'')+'"></i>'}).join('');$('gscore').textContent='Score '+score;}
+function start(t){topic=t||topic;deck=shuffle(C.cards[topic].slice()).slice(0,5);i=0;score=0;res=[];
+ document.querySelectorAll('#gtabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===topic)});
+ $('gl').textContent='Five quick cards. Tap Myth or Fact and see how much you know about '+C.labels[topic].toLowerCase()+'.';
+ $('gend').style.display='none';$('gplay').style.display='';show();}
+function show(){var c=deck[i];$('gq').textContent=c[0];$('gfb').className='gfb';$('gfb').textContent='';$('gnext').style.display='none';
+ document.querySelectorAll('.gbtns button').forEach(function(b){b.disabled=false;b.style.opacity=1});dots();size();}
+function burst(){var b=$('burst'),cs=getComputedStyle(document.documentElement),cols=['#1f9d5a','#e0a100',cs.getPropertyValue('--a'),cs.getPropertyValue('--p')];b.innerHTML='';
+ for(var n=0;n<28;n++){var x=document.createElement('b');x.style.left=(Math.random()*100)+'%';x.style.background=cols[n%4];x.style.animationDelay=(Math.random()*.4)+'s';b.appendChild(x);}setTimeout(function(){b.innerHTML=''},2000);}
+document.querySelectorAll('.gbtns button').forEach(function(b){b.onclick=function(){var c=deck[i],ok=(b.getAttribute('data-a')==='1')===c[1];res[i]=ok;if(ok){score++;}
+ document.querySelectorAll('.gbtns button').forEach(function(x){x.disabled=true;x.style.opacity=x===b?1:.45});
+ $('gfb').className='gfb '+(ok?'ok':'no');$('gfb').textContent=(ok?'Right! ':'Not quite. ')+(c[1]?'It is a fact. ':'It is a myth. ')+c[2];
+ $('gnext').textContent=i<deck.length-1?'Next card →':'See my score';$('gnext').style.display='inline-block';dots();size();};});
+$('gnext').onclick=function(){if(i<deck.length-1){$('gcard').classList.add('out');setTimeout(function(){i++;show();$('gcard').classList.remove('out')},250);}else{end();}};
+function end(){$('gplay').style.display='none';$('gend').style.display='block';$('gfinal').textContent=score+' / '+deck.length;
+ $('gmsg').textContent=score===deck.length?'Perfect score. You know your stuff. See what cover would cost you.':score>=3?'Nice work. Now see what real cover would cost you.':'Plenty of people get these wrong. A quick quote or call clears it up.';
+ $('gquote').href=C.base+'quote?p='+topic;if(score>=3)burst();dots();size();}
+document.querySelectorAll('#gtabs button').forEach(function(b){b.onclick=function(){start(b.getAttribute('data-t'))}});
+$('gagain').onclick=function(){start(topic)};
+var pre=(location.search.match(/[?&]t=([a-z]+)/)||[])[1];start(C.cards[pre]?pre:topic);window.addEventListener('resize',size);window.addEventListener('load',size);
+"""
+
+
+def game_page(brand, head_extra="", footer=""):
+    prods = PRODUCTS.get(brand["slug"], [])
+    phone = brand.get("phone") or ""
+    cards = {k: [[t, f, x] for t, f, x in CARDS[k]] for k in prods}
+    cfg = {"cards": cards, "labels": {k: LABEL[k] for k in prods}, "base": ""}
+    tabs = "".join(f'<button type="button" data-t="{k}">{e(LABEL[k])}</button>' for k in prods) if len(prods) > 1 else ""
+    call = (f'<a class="call" target="_top" href="{_phone_link(phone)}">&#9742; Call <span class="ringba-number">{e(phone)}</span></a>') if phone else ""
+    body = (f'<div class="gwrap"><h1 id="gh">Myth or fact?</h1><p class="lead" id="gl"></p>'
+            f'<div class="gtabs" id="gtabs">{tabs}</div>'
+            f'<div class="gtop"><div class="gdots" id="gdots"></div><span id="gscore">Score 0</span></div>'
+            f'<div class="gcard" id="gcard"><div class="burst" id="burst"></div><div id="gplay"><p class="gq" id="gq"></p>'
+            f'<div class="gbtns"><button class="gm" type="button" data-a="0">Myth</button><button class="gf" type="button" data-a="1">Fact</button></div>'
+            f'<div class="gfb" id="gfb" role="status"></div><button class="gnext" id="gnext" type="button">Next card</button></div>'
+            f'<div class="gend" id="gend"><p style="margin:0;color:#6b7280">You scored</p><div class="big" id="gfinal"></div><p class="lead" id="gmsg"></p>'
+            f'<div class="ctas"><a class="see" id="gquote" target="_top" href="quote">See my quote</a>{call}</div>'
+            f'<button class="back" id="gagain" type="button" style="margin-top:16px">Play again</button></div></div>'
+            f'<p class="disc">General information only. {e(brand["name"])} is a marketing site, not an insurer.</p></div>')
+    script = "<script>(function(){var C=" + json.dumps(cfg) + ";" + GAME_JS + "})();</script>"
+    page = _shell(brand, "Myth or fact", f"Myth or fact? A 30-second quiz about {LABEL[prods[0]].lower()} from {brand['name']}.", body, head_extra, footer, script)
+    return page.replace("</style>", GAME_CSS + "</style>", 1)
+
+
+EMBED_JS = r"""/* Myth or Fact game embed. Put <div data-bw-game></div> where the game should appear, then this script. Optional: data-topic="life" */
+(function(){var s=document.currentScript,base=s&&s.src?s.src.replace(/\/embed\.js.*$/,''):'';if(!base)return;
+var spots=document.querySelectorAll('[data-bw-game]');if(!spots.length){var d=document.createElement('div');d.setAttribute('data-bw-game','');s.parentNode.insertBefore(d,s);spots=[d];}
+Array.prototype.forEach.call(spots,function(el){if(el.getAttribute('data-bw-ready'))return;el.setAttribute('data-bw-ready','1');var f=document.createElement('iframe');
+ var t=el.getAttribute('data-topic');f.src=base+'/game?embed=1'+(t?'&t='+encodeURIComponent(t):'');f.title='Myth or fact quiz';f.loading='lazy';
+ f.style.cssText='width:100%;max-width:600px;height:520px;border:0;display:block;margin:0 auto;border-radius:18px;background:#fff';el.appendChild(f);
+ window.addEventListener('message',function(ev){if(ev.source===f.contentWindow&&ev.data&&ev.data.bwGame&&ev.data.h){f.style.height=Math.min(1200,Math.max(380,ev.data.h))+'px';}});});
+})();
+"""
 
 
 def head_snippets(site_html):
@@ -213,18 +327,21 @@ def write_pages(brand, dest):
     from cookie_banner import BANNER
     banner = BANNER if 'id="bw-consent"' in site else ""
     out = []
-    for name, fn in (("quote.html", quote_page), ("tips.html", tips_page)):
+    for name, fn in (("quote.html", quote_page), ("tips.html", tips_page), ("game.html", game_page)):
         page = fn(brand, head, footer)
         if banner:
             page = page.replace("</body>", banner + "</body>", 1)
         open(os.path.join(dest, name), "w", encoding="utf-8").write(page)
         out.append(name)
+    open(os.path.join(dest, "embed.js"), "w", encoding="utf-8").write(EMBED_JS)
+    out.append("embed.js")
     # a quiet second path on the landing page for visitors who will not call: after the page content, before the footer
     prods = PRODUCTS[brand["slug"]]
     band = (f'<section id="bw-quote-band" style="padding:34px 18px;text-align:center;background:color-mix(in srgb,var(--p,#0b2a5b) 6%,#fff)">'
             f'<p style="margin:0 0 12px;font:500 17px Inter,system-ui,sans-serif">Not ready to call? See your {e(LABEL[prods[0]].lower())} options online in 30 seconds.</p>'
             f'<a href="quote" style="display:inline-block;padding:12px 22px;border-radius:999px;border:1.5px solid currentColor;font:600 15px Inter,system-ui,sans-serif;text-decoration:none">See my quote</a>'
-            f'<a href="tips" style="display:inline-block;margin-left:14px;font:500 15px Inter,system-ui,sans-serif">Read our tips</a></section>')
+            f'<a href="tips" style="display:inline-block;margin-left:14px;font:500 15px Inter,system-ui,sans-serif">Read our tips</a>'
+            f'<a href="game" style="display:inline-block;margin-left:14px;font:500 15px Inter,system-ui,sans-serif">Play myth or fact</a></section>')
     if 'id="bw-quote-band"' not in site and "<footer>" in site:
         site = site.replace("<footer>", band + "<footer>", 1)
         open(os.path.join(dest, "index.html"), "w", encoding="utf-8").write(site)
