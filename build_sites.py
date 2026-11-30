@@ -66,6 +66,10 @@ def build(slug, variant, video=None):
     for f in (("hero-loop.mp4",) if variant == "A" else ()) + ("hero-still.jpg", "overlay.jpg"):
         if os.path.exists(os.path.join(adir, f)):
             shutil.copyfile(os.path.join(adir, f), os.path.join(dest, "assets", slug, f))
+    import monetise  # monetisation pages (quote flow, tips) for brands that have them
+    extra = monetise.write_pages(brand, dest)
+    if extra:
+        print(f"  {slug}-{variant}: monetisation pages {', '.join(extra)}")
     open(os.path.join(dest, "robots.txt"), "w").write("User-agent: *\nDisallow: /\n")
     json.dump({"$schema": "https://openapi.vercel.sh/vercel.json", "cleanUrls": True,
                "headers": [{"source": "/(.*)", "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}, {"key": "X-Content-Type-Options", "value": "nosniff"},
