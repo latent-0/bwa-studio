@@ -211,7 +211,7 @@ def build(viewer=""):
     done.sort(key=lambda x: x.get("done_at", ""), reverse=True)
     order = ([me] if me else []) + [p[0] for p in PEOPLE if p[0] != me]
     return {"me": me, "order": order, "people": {p[0]: {"name": p[1], "role": p[3]} for p in PEOPLE}, "queue": queue, "done": done[:8],
-            "lanes": [("Brands: open for business", "Jeff's three gates: the page is live, calls are tracked, a buyer takes the calls.", brand_lane()),
-                      ("Publishers: signed to live", "Each publisher proves a matched test call before sending traffic.", publisher_lane(gl)),
+            "lanes": [("Brands: open for business", "Three gates: the page is live, calls are tracked, a buyer takes the calls. Each brand sits at the gate it is working on.", brand_lane()),
+                      ("Publishers: signed to live", "Each publisher sits at the step blocking them, and proves a matched test call before sending traffic.", publisher_lane(gl)),
                       ("Partners: onboarding milestones", "Buyers and publishers moving through the six onboarding milestones.", partner_lane())],
             "made": gl.get("made", "")}

@@ -16,7 +16,7 @@ ui.CSS = ui.CSS + """
 .fst+.fst{margin-left:-6px}
 .fst b{display:flex;align-items:center;gap:7px;font:600 12.5px var(--fb)}.fst b i{font-style:normal;min-width:22px;height:22px;border-radius:11px;display:inline-grid;place-items:center;padding:0 6px;background:var(--surface);font:700 11.5px var(--fb);color:var(--mut)}
 .fst.has b i{background:var(--accent);color:#fff}.fst.end.has{background:color-mix(in srgb,var(--ok) 16%,var(--surface2))}.fst.end.has b i{background:var(--ok)}
-.fst ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px}.fst li{font-size:11.5px;background:var(--surface);border-radius:999px;padding:2px 8px;color:var(--ink);white-space:nowrap}
+.fst ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px}.fst li{font-size:11.5px;background:var(--surface);border-radius:9px;padding:2px 8px;color:var(--ink);line-height:1.35}
 .fst .none{font-size:11.5px;color:var(--faint);margin-top:6px}
 .qmine{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:16px 18px;margin:18px 0 14px}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
