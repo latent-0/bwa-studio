@@ -135,6 +135,11 @@ def review_payload(slug, page="index"):
 def post(path, d):
     s = d.get("slug")
     try:
+        if path == "/api/links/make":
+            import links
+            if not str(d.get("affiliate", "")).isdigit() or not str(d.get("offer", "")).isdigit():
+                return 400, {"ok": False, "error": "Pick a publisher and an offer."}
+            return 200, {"ok": True, "url": links.link(d["affiliate"], d["offer"], auth.who() or "studio")}
         if path == "/api/golive/refresh":
             import golive
             b = golive.build()
