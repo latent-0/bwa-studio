@@ -67,7 +67,7 @@ def report_page():
             f'<div class="rph"><h2>1. The lot</h2><span>Stage of prep for every item</span></div><div class="stagebar">{bar}</div>'
             f'<p class="bysec">Movement since {e(lot._day(rep["since"]))}</p><ul class="mv">{mv}</ul>'
             f'<section class="panel rpwrap" style="margin-top:14px"><table class="tbl rpt"><thead><tr><th>Item</th><th>Stage</th><th>Prep</th><th>Next step</th><th>Since last day</th></tr></thead><tbody>{rows}</tbody></table></section>'
-            f'<div class="rph"><h2>2. Affiliate campaigns</h2><span>Everflow clicks and Ringba calls, updated {e(rep["refreshed"][5:16])}</span></div>'
+            f'<div class="rph"><h2>2. Affiliate campaigns</h2><span>Whole account: every Everflow and Ringba campaign, including the existing call-transfer business (Mighty Knights), not only the new sites. Updated {e(rep["refreshed"][5:16])}</span></div>'
             f'<div class="rpsum"><div><b>{s["signed"]}</b><span>Signed publishers</span></div><div><b>{s["live"]}</b><span>Live today or yesterday</span></div>'
             f'<div><b>{s["calls30"]:,}</b><span>Calls, last 30 days ({s["calls_y"]:,} yesterday)</span></div>'
             f'<div><b class="{"neg" if s["profit30"] < 0 else "pos"}">{_m(s["profit30"])}</b><span>Profit 30d: {_m(s["rev30"])} revenue less {_m(s["payout30"])} payout</span></div></div>'

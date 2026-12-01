@@ -226,7 +226,7 @@ def as_text(rep):
     lines += ["", "2. AFFILIATE CAMPAIGNS",
               f"Signed publishers: {s['signed']}. Live today or yesterday: {s['live']}.",
               f"Yesterday: {s['calls_y']:,} calls, {s['clicks_y']:,} clicks.",
-              f"Last 30 days: {s['calls30']:,} calls, revenue {_money(s['rev30'])}, publisher payout {_money(s['payout30'])}, profit {_money(s['profit30'])}."]
+              f"Last 30 days, whole account (all campaigns, including the call-transfer business): {s['calls30']:,} calls, revenue {_money(s['rev30'])}, publisher payout {_money(s['payout30'])}, profit {_money(s['profit30'])}."]
     for a in rep["aff"]:
         if a["status"] in ("live", "this_week") or a["rev30"]:
             lines.append(f"  {a['publisher']} ({a['status'].replace('_', ' ')}): yesterday {a['calls_y']} calls / {a['clicks_y']:,} clicks; "
