@@ -322,7 +322,7 @@ def write_pages(brand, dest):
     if brand["slug"] not in PRODUCTS:
         return []
     site = open(os.path.join(dest, "index.html"), encoding="utf-8").read()
-    head = '<meta name="robots" content="noindex,nofollow">' + head_snippets(site)
+    head = ('<meta name="robots" content="noindex,nofollow">' if 'name="robots" content="noindex' in site else "") + head_snippets(site)
     footer = _footer(site)
     from cookie_banner import BANNER
     banner = BANNER if 'id="bw-consent"' in site else ""

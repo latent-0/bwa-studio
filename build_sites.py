@@ -1,7 +1,7 @@
 """Build brand landing pages as standalone static sites, one folder per brand and variant, ready to deploy as separate Vercel projects.
 Variant A has a hero video, variant B has none. Usage:
     python build_sites.py debt-center:B first-legal:A:"C:/path/video.mp4" ...
-Each argument is slug:variant[:video file for variant A]. Output goes to ../sites-deploy/<slug>-<variant>/ and is marked noindex until it is approved."""
+Each argument is slug:variant[:video file for variant A]. Output goes to ../sites-deploy/<slug>-<variant>/. It is noindex unless data/sites_public.json says {"public": true}."""
 import json
 import os
 import re
@@ -14,6 +14,11 @@ import core  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEST_ROOT = os.path.abspath(os.path.join(HERE, "..", "sites-deploy"))
+# data/sites_public.json {"public": true} lets Google index the sites; otherwise every page is noindex until approved
+try:
+    PUBLIC = bool(json.load(open(os.path.join(HERE, "data", "sites_public.json"))).get("public"))
+except Exception:
+    PUBLIC = False
 
 
 def compress(src, dst_mp4, dst_poster, poster_at=1.0):
@@ -56,7 +61,8 @@ def build(slug, variant, video=None):
         if f.endswith(".html"):
             html = open(os.path.join(out, f), encoding="utf-8").read()
             html = re.sub(r"<!-- (?:RINGBA|EVERFLOW)_SNIPPET_PLACEHOLDER[^>]*-->\s*", "", html)
-            html = html.replace("<head>", '<head><meta name="robots" content="noindex,nofollow">', 1)
+            if not PUBLIC:
+                html = html.replace("<head>", '<head><meta name="robots" content="noindex,nofollow">', 1)
             open(os.path.join(dest, f), "w", encoding="utf-8").write(html)
     if brand["hero_video"]:
         for f in ("hero.mp4", "poster.jpg"):
@@ -70,9 +76,9 @@ def build(slug, variant, video=None):
     extra = monetise.write_pages(brand, dest)
     if extra:
         print(f"  {slug}-{variant}: monetisation pages {', '.join(extra)}")
-    open(os.path.join(dest, "robots.txt"), "w").write("User-agent: *\nDisallow: /\n")
+    open(os.path.join(dest, "robots.txt"), "w").write("User-agent: *\n" + ("Allow: /\n" if PUBLIC else "Disallow: /\n"))
     json.dump({"$schema": "https://openapi.vercel.sh/vercel.json", "cleanUrls": True,
-               "headers": [{"source": "/(.*)", "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}, {"key": "X-Content-Type-Options", "value": "nosniff"},
+               "headers": [{"source": "/(.*)", "headers": ([] if PUBLIC else [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]) + [{"key": "X-Content-Type-Options", "value": "nosniff"},
                                                           {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"}]},
                           {"source": "/assets/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=86400"}]}]},
               open(os.path.join(dest, "vercel.json"), "w"), indent=2)
