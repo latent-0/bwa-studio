@@ -69,7 +69,7 @@ def build(slug, variant, video=None):
             if os.path.exists(os.path.join(adir, f)):
                 shutil.copyfile(os.path.join(adir, f), os.path.join(dest, "assets", slug, f))
     # hero upgrade assets (hero_assets.py): the loop only for variant A, the branded images for both
-    for f in (("hero-loop.mp4",) if variant == "A" else ()) + ("hero-still.jpg", "overlay.jpg"):
+    for f in (("hero-loop.mp4",) if variant == "A" else ()) + ("hero-still.jpg", "overlay.jpg", "tile.jpg"):
         if os.path.exists(os.path.join(adir, f)):
             shutil.copyfile(os.path.join(adir, f), os.path.join(dest, "assets", slug, f))
     import monetise  # monetisation pages (quote flow, tips) for brands that have them

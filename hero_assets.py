@@ -60,9 +60,11 @@ def build(slug):
              os.path.join(d, "hero-loop.mp4")])
         still(src, shots[0] + SEG / 2, os.path.join(d, "hero-still.jpg"), 1280)
         still(src, shots[1] + SEG / 2, os.path.join(d, "overlay.jpg"), 520)
+        still(src, shots[1] + SEG / 2, os.path.join(d, "tile.jpg"), 1280)  # same branded frame, sharp enough for the wide image tile
     else:
         still(src, shots[0], os.path.join(d, "hero-still.jpg"), 1280)
         still(src, shots[1], os.path.join(d, "overlay.jpg"), 520)
+        still(src, shots[1], os.path.join(d, "tile.jpg"), 1280)
     sizes = {f: os.path.getsize(os.path.join(d, f)) // 1024 for f in ("hero-loop.mp4", "hero-still.jpg", "overlay.jpg") if os.path.exists(os.path.join(d, f))}
     print(f"{slug}: " + ", ".join(f"{k} {v} KB" for k, v in sizes.items()))
 

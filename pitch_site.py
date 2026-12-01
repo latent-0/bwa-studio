@@ -51,6 +51,16 @@ def _words(text, n):
     return " ".join(out)
 
 
+# the wide image tile (the card after "Talk to a live person"): which branded image it shows, and its vertical object-position (%),
+# chosen so the brand's name (sign, logo) sits inside the photo band at the top of the card (.t2.photo: photo on top, text below).
+# tile.jpg is a sharp cut of the overlay frame (hero_assets.py), used where the hero still has the name too low in the frame.
+TILE = {"final-expense-store": ("tile.jpg", 4), "patriot-insurance": ("hero-still.jpg", 27), "refi-llc": ("hero-still.jpg", 57),
+        "aca-doctor": ("hero-still.jpg", 69), "prime-health-clinic": ("hero-still.jpg", 16), "home-savers": ("hero-still.jpg", 42),
+        "greenback-loans": ("hero-still.jpg", 42), "home-security-live": ("hero-still.jpg", 47), "senior-s-guide": ("hero-still.jpg", 40),
+        "first-legal": ("hero-still.jpg", 42), "debt-center": ("hero-still.jpg", 50),
+        "home-service-live": ("tile.jpg", 60), "christian-insurance": ("tile.jpg", 47), "easy-loan-center": ("tile.jpg", 53)}
+
+
 def build_pitch_page(brand, pitch, ringba, everflow, has_file):
     """has_file(name) -> bool tells whether an asset exists in assets/<slug>/."""
     slug = brand["slug"]
@@ -123,10 +133,13 @@ def build_pitch_page(brand, pitch, ringba, everflow, has_file):
     tile_img = ""
     # the image tile shows a branded image too (Flight Finder Pro has its plane photo there); pick the one the hero is not already showing
     # (variant B already shows both branded images in its hero, so its tile stays text only)
+    pick, fy = TILE.get(slug, ("hero-still.jpg", 50))
+    if not has_file(pick):
+        pick = "hero-still.jpg"
     tile_file = brand.get("tile_image") if brand.get("tile_image") and has_file(brand.get("tile_image")) else \
-        ("hero-still.jpg" if has_still and not variant_b else "")
+        (pick if has_still and not variant_b else "")
     if tile_file:
-        tile_img = f'<img src="/assets/{slug}/{q(tile_file)}" alt="" loading="lazy" onerror="this.remove()">'
+        tile_img = f'<img src="/assets/{slug}/{q(tile_file)}" alt="" loading="lazy" onerror="this.remove()" style="object-position:50% {fy}%">'
     order = [(1, 0), (2, 2), (3, 1), (4, 3), (5, 4), (6, 5), (7, 6)]  # tile class index -> reason index
     tiles = ""
     for cls_i, ri in order:
@@ -137,7 +150,8 @@ def build_pitch_page(brand, pitch, ringba, everflow, has_file):
             inner = f'{tile_img}<span class="ic">{_i("search")}</span><h3>{e(t)}</h3><p>{e(b)}</p>'
         else:
             inner = f'<span class="ic">{_i(icons_reason[ri])}</span><h3>{e(t)}</h3><p>{e(b)}</p>'
-        tiles += f'<article class="tile t{cls_i} reveal" style="--i:{cls_i % 4}">{inner}</article>'
+        photo = " photo" if cls_i == 2 and tile_img else ""  # image tile: brand photo on top, text below, so the brand name is never covered
+        tiles += f'<article class="tile t{cls_i}{photo} reveal" style="--i:{cls_i % 4}">{inner}</article>'
     bento = (f'<section style="padding-top:0"><div class="wrap"><div class="head"><span class="eyebrow reveal">{e(pitch["reasons"]["eyebrow"])}</span>'
              f'<h2 class="reveal" style="--i:1">{e(pitch["reasons"]["title"])}</h2></div><div class="bento">{tiles}</div></div></section>')
 
