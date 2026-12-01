@@ -20,7 +20,9 @@ PEOPLE = [
     ("florie", "Florie", "florie@bluewingads.com", "Publisher outreach, test calls and handoff"),
     ("tina", "Tina", "tina@bluewingads.com", "Media buying and ad creatives"),
     ("sydney", "Sydney", "sydney@bluewingads.com", "Socials"),
-    ("dayone", "DayOne (Kunal, Ravi)", "", "Build, tracking and reporting"),
+    ("kunal", "Kunal", "kunal@dayoneventurepartners.com", "Studio, sites, tracking tests"),
+    ("ravi", "Ravi", "ravi@dayoneventurepartners.com", "Ringba, Everflow, media buying"),
+    ("kim", "Kim", "kim@dayoneventurepartners.com", "Team lead, plan and reporting"),
 ]
 BY_EMAIL = {p[2]: p[0] for p in PEOPLE if p[2]}
 
@@ -43,6 +45,11 @@ def _set(key, obj):
 
 def actions():
     a = _get(K_ACTIONS, None)
+    if a and any(x.get("owner") == "dayone" for x in a):  # the shared DayOne list split into Kunal and Ravi
+        for x in a:
+            if x.get("owner") == "dayone":
+                x["owner"] = "kunal" if x["title"].lower().startswith("kunal") else "ravi"
+        _set(K_ACTIONS, a)
     if a is None:
         a = [{"id": f"s{i}", "owner": o, "title": t, "detail": d, "due": due, "done": False, "added": store.now(), "by": "setup"}
              for i, (o, t, d, due) in enumerate(SEED)]
@@ -159,11 +166,11 @@ def auto_actions(gl):
             out.append(("florie", f"Send {p} their {b} tracking link and ask for a test click", "Copy the message from Tracking links; it has the link and the steps.", "/links"))
         elif r["blocker"] == "call":
             out.append(("florie", f"Book the test call with {p} ({b})", "They click their link, call the number on the page and stay on 2+ minutes.", "/links"))
-            out.append(("dayone", f"Verify {p}'s test call in Ringba and Everflow", "The call shows with the click ID tag, and Everflow shows the conversion.", "/golive"))
+            out.append(("kunal", f"Verify {p}'s test call in Ringba and Everflow", "The call shows with the click ID tag, and Everflow shows the conversion.", "/golive"))
         elif r["blocker"] == "live":
             out.append(("florie", f"Hand off {p}: tell them they are live and agree a daily cap", "", "/golive"))
         elif r["blocker"] in ("page", "postback", "signed"):
-            out.append(("dayone", f"{p} on {b}: {r['action']}", r["checks"][r["blocker"]]["detail"], "/golive"))
+            out.append(("ravi", f"{p} on {b}: {r['action']}", r["checks"][r["blocker"]]["detail"], "/golive"))
     try:
         import links
         affs = links.affiliates()
@@ -174,7 +181,7 @@ def auto_actions(gl):
                     links.link(aid, r["offer_id"])
                 except Exception as ex:
                     if "can't run this offer" in str(ex):
-                        out.append(("dayone", f"Ravi: approve {r['publisher']} on Everflow offer {r['offer_id']} ({r['offer']})",
+                        out.append(("ravi", f"Approve {r['publisher']} on Everflow offer {r['offer_id']} ({r['offer']})",
                                     "Everflow says they can't run this offer, so no tracking link can be made.", "/links"))
     except Exception:
         pass
