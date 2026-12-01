@@ -30,7 +30,7 @@ def links_page():
         live = r["blocker"] is None
         hold = r["blocker"] in ("signed", "page", "postback")
         chip = ('<span class="chip2 ok">Live</span>' if live else
-                f'<span class="chip2 {"" if hold else "warn"}">Step {r["done"] + 1 if r["done"] < 6 else 6} of 6: {e(names.get(r["blocker"], ""))}</span>')
+                f'<span class="chip2 {"" if hold else "warn"}">Step {[k for k, _ in golive.STEPS].index(r["blocker"]) + 1} of 6: {e(names.get(r["blocker"], ""))}</span>')
         url = r.get("link") or ""
         msg = links.message(r)
         body = ""
