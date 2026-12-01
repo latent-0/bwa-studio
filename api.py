@@ -333,6 +333,24 @@ def post(path, d):
                 raise ValueError("Unknown format.")
             video.render_async(s, ids, fmt)
             return 200, {"ok": True, "queued": len(ids)}
+        if path in ("/api/brand/look", "/api/brand/logo"):
+            import brandlook
+            who = auth.who() or "studio"
+            try:
+                if path == "/api/brand/look":
+                    brandlook.set_colors(s, (d.get("primary_color") or "").strip(), (d.get("accent_color") or "").strip())
+                    if "hide_name" in d:
+                        brandlook.set_hide_name(s, d.get("hide_name"), who)
+                elif d.get("remove"):
+                    brandlook.remove_logo(s)
+                else:
+                    brandlook.save_logo(s, d.get("data", ""), d.get("hide_name"), who)
+            except ValueError as ex:
+                return 400, {"ok": False, "error": str(ex)}
+            store.log_event(s, "brand.look", {"what": "logo removed" if d.get("remove") else ("logo" if path.endswith("logo") else "colours"),
+                                              "primary": d.get("primary_color"), "accent": d.get("accent_color")}, who)
+            core.build_page(core.get_brand(s), "")  # rebuild so the preview and the pages show the new look now
+            return 200, {"ok": True}
         if path == "/api/brand/fields":
             for k, v in (d.get("fields") or {}).items():
                 if k in EDITABLE:

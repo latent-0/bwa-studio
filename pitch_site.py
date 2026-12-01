@@ -84,7 +84,8 @@ def build_pitch_page(brand, pitch, ringba, everflow, has_file):
     def num():
         return f'<span class="ringba-number">{phone}</span>'
 
-    css = CSS.replace("--a:#0b5ed7;--p:#0a2a6b;", f"--a:{brand['accent_color'] or '#0b5ed7'};--p:{brand['primary_color'] or '#0a2a6b'};")
+    import brandlook
+    css = brandlook.LOGO_CSS + CSS.replace("--a:#0b5ed7;--p:#0a2a6b;", f"--a:{brand['accent_color'] or '#0b5ed7'};--p:{brand['primary_color'] or '#0a2a6b'};")
     css = css.replace("--night:#07173f;", "--night:#07173f;--night:color-mix(in srgb,var(--p) 76%,#07090d);") + EXTRA_CSS
 
     full = brand.get("hero_video") if brand.get("hero_video") and has_file(brand["hero_video"]) else ("hero.mp4" if not variant_b and has_file("hero.mp4") else "")
@@ -191,7 +192,7 @@ def build_pitch_page(brand, pitch, ringba, everflow, has_file):
     return (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
             f'<title>{name} | {e(pitch["hero"])}</title><meta name="description" content="{desc}">\n<script>document.documentElement.className+=" js";</script>\n{FONTS}\n<style>\n{css}\n</style>\n{ringba}\n{everflow}\n</head><body>\n'
             f'{SPRITE}\n<div class="progress"><i></i></div>\n'
-            f'<header class="nav-wrap"><div class="nav"><a class="brand" href="#top"><span class="logo">{_i(lead_icon)}</span>{name}</a><a class="tel" href="tel:{tel}">{_i("phone")}{num()}</a></div></header>\n'
+            f'<header class="nav-wrap"><div class="nav"><a class="brand" href="#top">{brandlook.nav_logo_html(slug, name, _i(lead_icon))}</a><a class="tel" href="tel:{tel}">{_i("phone")}{num()}</a></div></header>\n'
             f'<main id="top"><section class="hero"><div class="wrap hero-grid{" solo" if solo else ""}"><div><span class="eyebrow rise" style="--i:0">{e(pitch["eyebrow"])}</span>'
             f'<h1 aria-label="{e(pitch["hero"])}">{_words(pitch["hero"], pitch.get("hero_accent_words", 0))}</h1><ul class="points rise" style="--i:5">{bullets}</ul>'
             f'<div class="cta-row rise" style="--i:6"><a class="btn" href="tel:{tel}">{_i("phone")}<span>{cta + ': ' + num() if brand.get('phone') else cta}</span>{_i(arrow_icon, "i arr")}</a><a class="btn ghost" href="#easy">See the easy way</a></div>{hours_html}</div>'

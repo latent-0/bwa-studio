@@ -429,7 +429,7 @@ def studio(slug):
         f'<div class="grow"><h1>{e(b["name"])}</h1><div class="meta">{e(b["vertical"]).title()} &middot; {e(b["phone"])}'
         f'{" &middot; " + e(b["hours"]) if b["hours"] else ""}</div></div>'
         f'<span class="badge {"ready" if cl["ready"] else "pending"}" id="badge">{"Ready" if cl["ready"] else "Not ready"}</span>'
-        f'<div class="acts"><a class="btn" href="/p/{slug}/" target="_blank">{ico("ext")}Open live preview</a>{mock}</div></div>'
+        f'<div class="acts"><a class="btn" href="/review/{slug}">{ico("spark")}Logo, colours and wording</a><a class="btn" href="/p/{slug}/" target="_blank">{ico("ext")}Open live preview</a>{mock}</div></div>'
         f'<div class="ws"><div class="col sticky">'
         f'<section class="panel" id="refpanel"><h2>Reference image</h2>'
         f'<label class="drop" id="drop" for="reffile"><input type="file" id="reffile" accept="image/*" hidden>'

@@ -74,16 +74,57 @@ def list_page():
     return shell("Legal review", body, "review", "<b>Legal review</b>", js)
 
 
+LOOK_CSS = """
+.lk{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px;display:grid;grid-template-columns:minmax(220px,1fr) minmax(260px,1.3fr);gap:18px}
+.lk h3{margin:0 0 8px;font:600 14px var(--fb)}.lk .hint{margin:6px 0 0}
+.lklogo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.lkbox{width:150px;height:56px;border:1px dashed var(--line2);border-radius:10px;display:grid;place-items:center;background:var(--surface2);overflow:hidden}
+.lkbox img{max-width:140px;max-height:46px;object-fit:contain}.lkbox span{font-size:12px;color:var(--mut)}
+.lkcols{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}.lkcol label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+.lkcol .pair{display:flex;gap:6px;align-items:center}.lkcol input[type=color]{width:42px;height:36px;padding:0;border:1px solid var(--line2);border-radius:8px;background:none;cursor:pointer}
+.lkcol input[type=text]{width:96px;height:36px;font-family:var(--fm)}
+.lkprev{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:var(--mut)}.lkprev b{display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:999px;color:#fff;font:600 12.5px var(--fb)}
+@media(max-width:800px){.lk{grid-template-columns:1fr}}
+"""
+
+
+def _look_panel(slug, b):
+    import brandlook
+    look = brandlook.get(slug)
+    p, a = b.get("primary_color") or "#0a2a6b", b.get("accent_color") or "#0b5ed7"
+    box = f'<img id="lkimg" src="{look["logo"]}" alt="Current logo">' if look["logo"] else '<span id="lkimg">No logo yet: the page shows an icon</span>'
+    return (f'<style>{LOOK_CSS}</style><section class="lk" aria-label="Logo and colours"><div><h3>Logo</h3><div class="lklogo"><div class="lkbox">{box}</div>'
+            f'<div><label class="btn" for="lkfile" style="cursor:pointer">{ico("layers")}Upload logo</label><input type="file" id="lkfile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden> '
+            + (f'<button class="btn" type="button" id="lkdel">Remove</button>' if look["logo"] else "") +
+            f'</div></div><label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px"><input type="checkbox" id="lkhide"{" checked" if look["hide_name"] else ""}{"" if look["logo"] else " disabled"}> '
+            f'The logo already shows the brand name (hide the text next to it)</label><p class="hint">PNG, JPG, WebP or SVG, under 400 KB. A wide logo with a transparent background works best.</p></div>'
+            f'<div><h3>Brand colours</h3><div class="lkcols">'
+            f'<div class="lkcol"><label for="lkp">Primary (headings, dark areas)</label><div class="pair"><input type="color" id="lkpc" value="{e(p)}" aria-label="Primary colour picker"><input type="text" id="lkp" value="{e(p)}" maxlength="7"></div></div>'
+            f'<div class="lkcol"><label for="lka">Accent (buttons, highlights)</label><div class="pair"><input type="color" id="lkac" value="{e(a)}" aria-label="Accent colour picker"><input type="text" id="lka" value="{e(a)}" maxlength="7"></div></div>'
+            f'<button class="btn primary" type="button" id="lksave"><span class="spin"></span>Save colours</button></div>'
+            f'<div class="lkprev">Preview <b id="lkbp" style="background:{e(p)}">Heading area</b><b id="lkba" style="background:{e(a)}">Call now</b></div>'
+            f'<p class="hint">Saving rebuilds the page and its legal pages with the new look. Deployed brand sites pick it up on their next deploy.</p></div></section>'
+            + """<script>(function(){var slug='""" + e(slug) + """',$=function(i){return document.getElementById(i);};
+function after(r,msg){if(r.ok){toast(msg,true);var rl=$('rvreload');if(rl)rl.click();setTimeout(function(){location.reload();},900);}else{toast((r.j&&r.j.error)||'Could not save',false);}}
+function pair(c,t,sw){$(c).oninput=function(){$(t).value=$(c).value;$(sw).style.background=$(c).value;};$(t).oninput=function(){if(/^#[0-9a-fA-F]{6}$/.test($(t).value)){$(c).value=$(t).value;$(sw).style.background=$(t).value;}};}
+pair('lkpc','lkp','lkbp');pair('lkac','lka','lkba');
+$('lksave').onclick=function(){var b=$('lksave');b.classList.add('busy');b.disabled=true;post('/api/brand/look',{slug:slug,primary_color:$('lkp').value.trim(),accent_color:$('lka').value.trim()}).then(function(r){b.classList.remove('busy');b.disabled=false;after(r,'Colours saved and page rebuilt');});};
+$('lkfile').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>400*1024){toast('Keep the logo under 400 KB',false);return;}var rd=new FileReader();rd.onload=function(){post('/api/brand/logo',{slug:slug,data:rd.result,hide_name:$('lkhide').checked}).then(function(r){after(r,'Logo saved and page rebuilt');});};rd.readAsDataURL(f);};
+if($('lkdel'))$('lkdel').onclick=function(){if(!confirm('Remove the logo? The page goes back to the icon.'))return;post('/api/brand/logo',{slug:slug,remove:true}).then(function(r){after(r,'Logo removed');});};
+$('lkhide').onchange=function(){post('/api/brand/look',{slug:slug,hide_name:$('lkhide').checked}).then(function(r){after(r,'Saved');});};
+})();</script>""")
+
+
 def review_page(slug):
     import core
     b = core.get_brand(slug)
     body = (f'<div class="bh"><span class="avatar" style="--c:{e(b["accent_color"] or b["primary_color"] or "#6b8cff")};width:48px;height:48px;font-size:20px">{e(b["name"][:1])}</span>'
-            f'<div class="grow"><h1>{e(b["name"])}</h1><div class="meta">Legal wording review</div></div>'
+            f'<div class="grow"><h1>{e(b["name"])}</h1><div class="meta">Logo, colours and wording</div></div>'
             f'<span class="chip2" id="rvchip">Loading</span>'
             f'<div class="acts"><a class="btn" id="rvopen" href="/p/{e(slug)}/" target="_blank">{ico("ext")}Open the page</a><a class="btn" href="/studio/{e(slug)}">Studio</a></div></div>'
             '<div class="rvhelp"><div><i>01</i><b>Edit the wording</b>Pick a page above, then change any line. Lines with risky claims are marked in amber.</div>'
             '<div><i>02</i><b>Clear what is fine</b>If a flagged claim is acceptable as written, tick "OK as written".</div>'
             '<div><i>03</i><b>Save or sign off</b>Saving rebuilds the page now. Sign off records your approval for go-live.</div></div>'
+            + _look_panel(slug, b) +
             '<div class="tabs" id="rvpages"></div>'
             '<div class="rv"><div class="col"><div class="rvbar"><div class="seg" id="rvseg"><button data-m="flag" class="on">Flagged</button><button data-m="edited">Edited</button><button data-m="all">All text</button></div>'
             '<input type="text" id="rvq" placeholder="Search the wording" style="max-width:240px;height:34px;padding:0 12px"></div>'

@@ -121,8 +121,17 @@ def _shell(brand, title, desc, body, head_extra, footer, script=""):
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600&display=swap" rel="stylesheet">'
             f'<style>:root{{--p:{p};--a:{a}}}{CSS}</style>{head_extra}</head><body>'
-            f'<header class="top"><div class="wrap"><a class="brand" href="/">{e(brand["name"])}</a>{call}</div></header>'
+            f'<header class="top"><div class="wrap"><a class="brand" href="/">{_brand_mark(brand)}</a>{call}</div></header>'
             f'<main class="wrap">{body}</main><div class="wrap">{footer}</div>{script}</body></html>')
+
+
+def _brand_mark(brand):
+    import brandlook
+    look = brandlook.get(brand["slug"])
+    if not look["logo"]:
+        return e(brand["name"])
+    name = f'<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">{e(brand["name"])}</span>' if look["hide_name"] else e(brand["name"])
+    return f'<img src="{look["logo"]}" alt="" style="height:32px;width:auto;max-width:170px;vertical-align:middle;margin-right:8px">{name}'
 
 
 def quote_page(brand, head_extra="", footer=""):
