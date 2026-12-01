@@ -14,6 +14,7 @@ import core  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEST_ROOT = os.path.abspath(os.path.join(HERE, "..", "sites-deploy"))
+STUDIO_URL = os.environ.get("STUDIO_URL", "https://bwa-brand-studio.vercel.app")
 # data/sites_public.json {"public": true} lets Google index the sites; otherwise every page is noindex until approved
 try:
     PUBLIC = bool(json.load(open(os.path.join(HERE, "data", "sites_public.json"))).get("public"))
@@ -72,10 +73,18 @@ def build(slug, variant, video=None):
     for f in (("hero-loop.mp4",) if variant == "A" else ()) + ("hero-still.jpg", "overlay.jpg", "tile.jpg"):
         if os.path.exists(os.path.join(adir, f)):
             shutil.copyfile(os.path.join(adir, f), os.path.join(dest, "assets", slug, f))
+    # every page loads the brand's colours and logo from the studio, so edits made there show on the live site with no rebuild
+    look_tag = f'<script src="{STUDIO_URL}/look/{slug}.js" defer></script>'
     import monetise  # monetisation pages (quote flow, tips) for brands that have them
     extra = monetise.write_pages(brand, dest)
     if extra:
         print(f"  {slug}-{variant}: monetisation pages {', '.join(extra)}")
+    for f in os.listdir(dest):
+        if f.endswith(".html"):
+            fp = os.path.join(dest, f)
+            h = open(fp, encoding="utf-8").read()
+            if look_tag not in h:
+                open(fp, "w", encoding="utf-8").write(h.replace("</head>", look_tag + "</head>", 1))
     open(os.path.join(dest, "robots.txt"), "w").write("User-agent: *\n" + ("Allow: /\n" if PUBLIC else "Disallow: /\n"))
     json.dump({"$schema": "https://openapi.vercel.sh/vercel.json", "cleanUrls": True,
                "headers": [{"source": "/(.*)", "headers": ([] if PUBLIC else [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]) + [{"key": "X-Content-Type-Options", "value": "nosniff"},

@@ -87,3 +87,34 @@ def nav_logo_html(slug, name_html, fallback_icon_html):
 LOGO_CSS = (".brand .logo.img{width:auto;height:34px;background:none;border-radius:0;padding:0}.brand .logo.img img{height:34px;width:auto;max-width:190px;"
             "display:block;object-fit:contain}.brand:hover .logo.img{transform:none}"
             ".sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}")
+
+
+# ---------------------------------------------------------------- live look for the deployed brand sites
+# The lp./lpb. sites are static and deployed separately, so each page loads /look/<slug>.js from the studio. It applies the brand colours and
+# logo saved here, so an edit in the studio shows on the live sites within a few minutes, with no rebuild.
+
+def logo_bytes(slug):
+    f = _file(slug)
+    if not f.exists():
+        return None, None
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("mime") not in MIMES or not d.get("b64"):
+        return None, None
+    return base64.b64decode(d["b64"]), d["mime"]
+
+
+def look_js(slug, base_url):
+    b = core.get_brand(slug)
+    look = get(slug)
+    cfg = {"p": b.get("primary_color") or "", "a": b.get("accent_color") or "", "hide": look["hide_name"],
+           "logo": f"{base_url}/look/{slug}/logo?v={(look['ts'] or '').replace(' ', 'T')}" if look["logo"] else ""}
+    return ("/* Brand look from Brand Studio: colours and logo for this brand, kept in step with the studio. */\n(function(){var L=" + json.dumps(cfg) + r""";
+var r=document.documentElement;if(/^#[0-9a-fA-F]{6}$/.test(L.p))r.style.setProperty('--p',L.p);if(/^#[0-9a-fA-F]{6}$/.test(L.a))r.style.setProperty('--a',L.a);
+function apply(){if(!L.logo)return;document.querySelectorAll('.nav .brand, header.top .brand').forEach(function(b){if(b.getAttribute('data-bwlook'))return;b.setAttribute('data-bwlook','1');
+ var old=b.querySelector('.logo');if(old)old.remove();var oi=b.querySelector('img');if(oi)oi.remove();
+ var img=document.createElement('img');img.src=L.logo;img.alt='';img.style.cssText='height:34px;width:auto;max-width:190px;display:block;object-fit:contain';
+ b.insertBefore(img,b.firstChild);b.style.display='inline-flex';b.style.alignItems='center';b.style.gap='10px';
+ [].slice.call(b.childNodes).forEach(function(n){var t=n.nodeType===3?n.textContent:(n.nodeType===1&&n.tagName==='SPAN'?n.textContent:'');
+  if(n!==img&&t.trim()){var s=document.createElement('span');s.textContent=t.trim();if(L.hide)s.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)';n.replaceWith(s);}});});}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',apply);}else{apply();}})();
+""")

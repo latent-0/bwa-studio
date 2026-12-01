@@ -127,6 +127,8 @@ class H(BaseHTTPRequestHandler):
             return False
         if parts and parts[0] == "onboard" and len(parts) in (2, 3):
             return False
+        if parts and parts[0] == "look":  # brand colours and logo for the deployed brand sites
+            return False
         if len(parts) >= 3 and parts[0] == "assets" and parts[2] != "media":
             return False
         if auth.local.email:
@@ -236,6 +238,19 @@ class H(BaseHTTPRequestHandler):
             if parts[0] == "onboard" and len(parts) == 2:
                 page = ui_buyers.onboard_page(parts[1])
                 return self.send(200, page) if page else self.send(404, "This onboarding link is not active.")
+            if parts and parts[0] == "look" and len(parts) in (2, 3):
+                import brandlook
+                slug = parts[1][:-3] if parts[1].endswith(".js") else parts[1]
+                cors = {"Access-Control-Allow-Origin": "*"}
+                if len(parts) == 2 and parts[1].endswith(".js"):
+                    host = self.headers.get("Host", "")
+                    scheme = "http" if host.startswith(("localhost", "127.0.0.1")) else "https"
+                    return self.send(200, brandlook.look_js(slug, f"{scheme}://{host}"), "application/javascript; charset=utf-8", cors)
+                if len(parts) == 3 and parts[2] == "logo":
+                    raw, mime = brandlook.logo_bytes(slug)
+                    if raw:
+                        return self.send(200, raw, mime, cors)
+                return self.send(404, "Not found")
             if parts == ["integrations"]:
                 return self.send(200, ui2.integrations_page())
             if parts == ["api", "video", "tracker.csv"]:
