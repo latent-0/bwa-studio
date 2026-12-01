@@ -107,6 +107,7 @@ def look_js(slug, base_url):
     b = core.get_brand(slug)
     look = get(slug)
     cfg = {"p": b.get("primary_color") or "", "a": b.get("accent_color") or "", "hide": look["hide_name"],
+           "tags": [{"id": t["id"], "cat": t["category"], "code": t["code"]} for t in tags(slug) if t.get("on")],
            "logo": f"{base_url}/look/{slug}/logo?v={(look['ts'] or '').replace(' ', 'T')}" if look["logo"] else ""}
     return ("/* Brand look from Brand Studio: colours and logo for this brand, kept in step with the studio. */\n(function(){var L=" + json.dumps(cfg) + r""";
 var r=document.documentElement;if(/^#[0-9a-fA-F]{6}$/.test(L.p))r.style.setProperty('--p',L.p);if(/^#[0-9a-fA-F]{6}$/.test(L.a))r.style.setProperty('--a',L.a);
@@ -116,5 +117,69 @@ function apply(){if(!L.logo)return;document.querySelectorAll('.nav .brand, heade
  b.insertBefore(img,b.firstChild);b.style.display='inline-flex';b.style.alignItems='center';b.style.gap='10px';
  [].slice.call(b.childNodes).forEach(function(n){var t=n.nodeType===3?n.textContent:(n.nodeType===1&&n.tagName==='SPAN'?n.textContent:'');
   if(n!==img&&t.trim()){var s=document.createElement('span');s.textContent=t.trim();if(L.hide)s.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)';n.replaceWith(s);}});});}
-if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',apply);}else{apply();}})();
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',apply);}else{apply();}""" + TAGS_JS + r"""})();
 """)
+
+
+# ---------------------------------------------------------------- cookies and tracking tags
+# Per-brand tags (Meta pixel, Google Analytics, GTM, any snippet), added in the studio and delivered to the live brand sites through look.js,
+# so they go live with no rebuild. Each tag has a cookie category: necessary loads always; analytics and marketing wait for the visitor's
+# consent where the site has the cookie banner (window.bwConsent / the "bw:consent" event), and load straight away where it has none.
+TAGS_DIR = core.DATA / "tags"
+CATEGORIES = {"necessary": "Necessary", "analytics": "Analytics", "marketing": "Marketing"}
+MAX_TAG = 20000
+
+
+def _tags_file(slug):
+    return TAGS_DIR / f"{slug}.json"
+
+
+def tags(slug):
+    f = _tags_file(slug)
+    try:
+        return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+    except Exception:
+        return []
+
+
+def _save_tags(slug, t):
+    TAGS_DIR.mkdir(parents=True, exist_ok=True)
+    _tags_file(slug).write_text(json.dumps(t), encoding="utf-8")
+
+
+def add_tag(slug, name, category, code, who):
+    core.get_brand(slug)
+    name, code = (name or "").strip()[:80], (code or "").strip()
+    if not name:
+        raise ValueError("Give the tag a name, e.g. Meta pixel.")
+    if category not in CATEGORIES:
+        raise ValueError("Pick a cookie category.")
+    if not code:
+        raise ValueError("Paste the tag's code.")
+    if len(code) > MAX_TAG:
+        raise ValueError("That code is too long (20,000 characters at most).")
+    if "<" not in code:
+        raise ValueError("Paste the full snippet, including its <script> or <img> tags.")
+    t = tags(slug)
+    t.append({"id": f"t{int(time.time() * 1000)}", "name": name, "category": category, "code": code, "on": True, "by": who,
+              "ts": time.strftime("%Y-%m-%d %H:%M:%S")})
+    _save_tags(slug, t)
+
+
+def set_tag(slug, tid, on=None, remove=False):
+    t = tags(slug)
+    if not any(x["id"] == tid for x in t):
+        raise ValueError("That tag is no longer here. Refresh the page.")
+    t = [x for x in t if not (remove and x["id"] == tid)]
+    for x in t:
+        if x["id"] == tid and on is not None:
+            x["on"] = bool(on)
+    _save_tags(slug, t)
+
+
+TAGS_JS = r"""
+var T=L.tags||[];if(T.length){var done={};
+ function ok(c){if(c==='necessary')return true;var k=window.bwConsent;if(!k)return !document.getElementById('bw-consent');return !!k[c];}
+ function load(){T.forEach(function(t){if(done[t.id]||!ok(t.cat))return;done[t.id]=1;try{var f=document.createRange().createContextualFragment(t.code);(document.body||document.head).appendChild(f);}catch(e){}});}
+ window.addEventListener('bw:consent',load);if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setTimeout(load,0);});}else{setTimeout(load,0);}}
+"""

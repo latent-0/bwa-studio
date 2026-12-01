@@ -333,6 +333,18 @@ def post(path, d):
                 raise ValueError("Unknown format.")
             video.render_async(s, ids, fmt)
             return 200, {"ok": True, "queued": len(ids)}
+        if path == "/api/brand/tags":
+            import brandlook
+            who = auth.who() or "studio"
+            try:
+                if d.get("action") == "add":
+                    brandlook.add_tag(s, d.get("name"), d.get("category"), d.get("code"), who)
+                else:
+                    brandlook.set_tag(s, d.get("id", ""), on=d.get("on"), remove=d.get("action") == "remove")
+            except ValueError as ex:
+                return 400, {"ok": False, "error": str(ex)}
+            store.log_event(s, "brand.tags", {"action": d.get("action") or "toggle", "name": d.get("name"), "id": d.get("id")}, who)
+            return 200, {"ok": True}
         if path in ("/api/brand/look", "/api/brand/logo"):
             import brandlook
             who = auth.who() or "studio"

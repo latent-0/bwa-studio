@@ -114,17 +114,52 @@ $('lkhide').onchange=function(){post('/api/brand/look',{slug:slug,hide_name:$('l
 })();</script>""")
 
 
+TAGS_CSS = """
+.tg{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.tg h3{margin:0 0 4px;font:600 14px var(--fb)}.tg>p{margin:0 0 10px;color:var(--mut);font-size:12.5px}
+.tgrow{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.tgrow small{display:block;color:var(--mut);font-size:11.5px}.tgrow code{font:11.5px var(--fm);color:var(--mut)}
+.tgadd{display:grid;grid-template-columns:1fr 160px;gap:8px;margin-top:10px}.tgadd textarea{grid-column:1/-1;min-height:90px;font:12.5px var(--fm)}
+.tgadd input,.tgadd select{height:36px}.tgadd button{justify-self:start}
+"""
+
+
+def _tags_panel(slug):
+    import brandlook
+    rows = ""
+    for t in brandlook.tags(slug):
+        rows += (f'<div class="tgrow"><div><b>{e(t["name"])}</b><small>{e(brandlook.CATEGORIES.get(t["category"], t["category"]))} &middot; added by {e(t.get("by", ""))} '
+                 f'{e((t.get("ts") or "")[:16])}</small><code>{e(t["code"][:90])}{"..." if len(t["code"]) > 90 else ""}</code></div>'
+                 f'<span class="chip2 {"ok" if t.get("on") else ""}">{"Live" if t.get("on") else "Off"}</span>'
+                 f'<button class="btn" type="button" data-tgon="{e(t["id"])}" data-v="{"0" if t.get("on") else "1"}">{"Turn off" if t.get("on") else "Turn on"}</button>'
+                 f'<button class="linkbtn" type="button" data-tgdel="{e(t["id"])}">Delete</button></div>')
+    rows = rows or '<div class="tgrow"><div class="mut">No tags yet.</div></div>'
+    cats = "".join(f'<option value="{k}">{v}</option>' for k, v in brandlook.CATEGORIES.items())
+    return (f'<style>{TAGS_CSS}</style><section class="tg" aria-label="Cookies and tracking tags"><h3>Cookies and tracking tags</h3>'
+            f'<p>Paste a pixel or analytics snippet (Meta pixel, Google Analytics, GTM). It goes live on this brand&#39;s sites within a few minutes, no rebuild. '
+            f'Necessary tags always load; analytics and marketing tags wait for the visitor&#39;s consent where the site shows the cookie banner.</p>{rows}'
+            f'<div class="tgadd"><input id="tgname" placeholder="Name, e.g. Meta pixel" aria-label="Tag name"><select id="tgcat" aria-label="Cookie category">{cats}</select>'
+            f'<textarea id="tgcode" placeholder="Paste the full snippet here, including the &lt;script&gt; tags" aria-label="Tag code"></textarea>'
+            f'<button class="btn primary" type="button" id="tgadd">Add tag</button></div></section>'
+            + """<script>(function(){var slug='""" + e(slug) + """',$=function(i){return document.getElementById(i);};
+function done(r,m){if(r.ok){toast(m,true);setTimeout(function(){location.reload();},600);}else{toast((r.j&&r.j.error)||'Could not save',false);}}
+$('tgadd').onclick=function(){post('/api/brand/tags',{slug:slug,action:'add',name:$('tgname').value,category:$('tgcat').value,code:$('tgcode').value}).then(function(r){done(r,'Tag added: live within a few minutes');});};
+document.querySelectorAll('[data-tgon]').forEach(function(b){b.onclick=function(){post('/api/brand/tags',{slug:slug,id:b.getAttribute('data-tgon'),on:b.getAttribute('data-v')==='1'}).then(function(r){done(r,'Saved');});};});
+document.querySelectorAll('[data-tgdel]').forEach(function(b){b.onclick=function(){if(!confirm('Delete this tag? It stops loading on the sites within a few minutes.'))return;post('/api/brand/tags',{slug:slug,id:b.getAttribute('data-tgdel'),action:'remove'}).then(function(r){done(r,'Tag deleted');});};});
+})();</script>""")
+
+
 def review_page(slug):
     import core
     b = core.get_brand(slug)
     body = (f'<div class="bh"><span class="avatar" style="--c:{e(b["accent_color"] or b["primary_color"] or "#6b8cff")};width:48px;height:48px;font-size:20px">{e(b["name"][:1])}</span>'
-            f'<div class="grow"><h1>{e(b["name"])}</h1><div class="meta">Logo, colours and wording</div></div>'
+            f'<div class="grow"><h1>{e(b["name"])}</h1><div class="meta">Logo, colours, cookies and wording</div></div>'
             f'<span class="chip2" id="rvchip">Loading</span>'
             f'<div class="acts"><a class="btn" id="rvopen" href="/p/{e(slug)}/" target="_blank">{ico("ext")}Open the page</a><a class="btn" href="/studio/{e(slug)}">Studio</a></div></div>'
             '<div class="rvhelp"><div><i>01</i><b>Edit the wording</b>Pick a page above, then change any line. Lines with risky claims are marked in amber.</div>'
             '<div><i>02</i><b>Clear what is fine</b>If a flagged claim is acceptable as written, tick "OK as written".</div>'
             '<div><i>03</i><b>Save or sign off</b>Saving rebuilds the page now. Sign off records your approval for go-live.</div></div>'
-            + _look_panel(slug, b) +
+            + _look_panel(slug, b) + _tags_panel(slug) +
             '<div class="tabs" id="rvpages"></div>'
             '<div class="rv"><div class="col"><div class="rvbar"><div class="seg" id="rvseg"><button data-m="flag" class="on">Flagged</button><button data-m="edited">Edited</button><button data-m="all">All text</button></div>'
             '<input type="text" id="rvq" placeholder="Search the wording" style="max-width:240px;height:34px;padding:0 12px"></div>'
