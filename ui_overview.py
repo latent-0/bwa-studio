@@ -27,7 +27,7 @@ ui.CSS = ui.CSS + """
 .qi input{margin-top:3px;width:17px;height:17px;accent-color:var(--ok)}.qi .auto{width:17px;height:17px;margin-top:3px;border-radius:50%;border:2px dashed var(--faint)}
 .qi b{display:block;font:600 13.5px var(--fb);line-height:1.35}.qi small{display:block;color:var(--mut);font-size:12px;line-height:1.4;margin-top:2px}
 .qi .due{font:600 11px var(--fb);color:var(--mut);white-space:nowrap}.qi .due.auto{border:0;color:var(--accent)}
-.qi a.go{font-size:12px}
+.qi a.go{font-size:12px}.qi small.shr{color:var(--accent);font-weight:500}
 .qempty{color:var(--faint);font-size:12.5px;padding:8px 0}
 .qadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.qadd select,.qadd input{height:34px}.qadd input[name=t]{flex:1 1 220px}.qadd input[name=d]{width:110px}
 .qdone{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.6}
@@ -52,12 +52,18 @@ def _item(x):
     else:
         box = f'<input type="checkbox" data-done="{e(x["id"])}" aria-label="Mark done: {e(x["title"])}">'
         right = f'<span class="due">{e(x["due"])}</span>' if x.get("due") else ""
-    return (f'<div class="qi">{box}<div><b>{e(x["title"])}</b>{f"<small>{e(x["detail"])}</small>" if x.get("detail") else ""}</div>{right}</div>')
+    shared = (f'<small class="shr">Shared with {e(", ".join(NAMES.get(o, o) for o in x["owners"]))}: whoever gets to it first finishes it</small>'
+              if len(x.get("owners") or []) > 1 else "")
+    return (f'<div class="qi">{box}<div><b>{e(x["title"])}</b>{f"<small>{e(x["detail"])}</small>" if x.get("detail") else ""}{shared}</div>{right}</div>')
+
+
+NAMES = {}
 
 
 def section():
     try:
         d = overview.build(auth.who() or "")
+        NAMES.update({k: v["name"] for k, v in d["people"].items()})
     except Exception as ex:
         return f'<p class="note2">Overview could not load: {e(str(ex)[:160])}</p>'
     lanes = "".join(_lane(t, s, st) for t, s, st in d["lanes"])
@@ -70,8 +76,9 @@ def section():
             mine = f'<section class="qmine" aria-label="Your actions"><p class="bysec" style="margin:0 0 6px">Your actions</p>{card}</section>'
         else:
             others += f'<section class="qcard">{card}</section>'
-    opts = "".join(f'<option value="{k}">{e(v["name"])}</option>' for k, v in d["people"].items())
-    done = "".join(f'<div>&#10003; {e(x["title"])} <span>({e(d["people"].get(x["owner"], {}).get("name", ""))}, {e((x.get("done_at") or "")[5:16])})</span> '
+    opts = "".join(f'<option value="{k}">{e(v["name"])}</option>' for k, v in d["people"].items()) + \
+        '<option value="shared">Ravi + Ryan + Jeff (shared)</option>'
+    done = "".join(f'<div>&#10003; {e(x["title"])} <span>({e(x.get("done_by") or d["people"].get(x["owner"], {}).get("name", ""))}, {e((x.get("done_at") or "")[5:16])})</span> '
                    f'<a href="#" data-undo="{e(x["id"])}">undo</a></div>' for x in d["done"])
     total = sum(len(v) for v in d["queue"].values())
     return (f'<div class="ovw"><div class="ovhead"><h2>Where we are</h2><span>Live from Everflow, Ringba, the sites and Partner onboarding. Updated {e(d["made"][5:16])}.</span></div>'

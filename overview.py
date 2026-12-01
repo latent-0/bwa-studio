@@ -13,6 +13,9 @@ import time
 import store
 
 K_ACTIONS, K_BUYERS = "overview_actions", "overview_buyer_check"
+SHARED = ["ravi", "ryan", "jeff"]  # owners for setup work with no clear owner (Ringba, Everflow, pricing): whoever gets to it first finishes it
+# manual actions moved to the shared owners (matched on the start of the title, after any "Name: " prefix)
+SHARED_TITLES = ("set per-call buyer bids", "add numbers to the final expense ring pool", "turn off debt center's duplicate everflow postback")
 
 PEOPLE = [
     ("jeff", "Jeff", "jl@bluewingads.com", "Approvals and decisions"),
@@ -45,10 +48,16 @@ def _set(key, obj):
 
 def actions():
     a = _get(K_ACTIONS, None)
-    if a and any(x.get("owner") == "dayone" for x in a):  # the shared DayOne list split into Kunal and Ravi
-        for x in a:
-            if x.get("owner") == "dayone":
-                x["owner"] = "kunal" if x["title"].lower().startswith("kunal") else "ravi"
+    changed = False
+    for x in a or []:
+        if x.get("owner") == "dayone":  # the shared DayOne list split into Kunal and Ravi
+            x["owner"] = "kunal" if x["title"].lower().startswith("kunal") else "ravi"
+            changed = True
+        bare = re.sub(r"^(ravi|kunal): ", "", x["title"], flags=re.I)
+        if not x.get("owners") and bare.lower().startswith(SHARED_TITLES):
+            x["owners"], x["title"] = list(SHARED), bare[:1].upper() + bare[1:]
+            changed = True
+    if changed:
         _set(K_ACTIONS, a)
     if a is None:
         a = [{"id": f"s{i}", "owner": o, "title": t, "detail": d, "due": due, "done": False, "added": store.now(), "by": "setup"}
@@ -57,14 +66,19 @@ def actions():
     return a
 
 
+def owners(x):
+    return x.get("owners") or [x["owner"]]
+
+
 def add(owner, title, detail, due, who):
-    if owner not in dict((p[0], 1) for p in PEOPLE):
+    shared = owner == "shared"
+    if not shared and owner not in dict((p[0], 1) for p in PEOPLE):
         raise ValueError("Pick who owns it.")
     title = (title or "").strip()[:200]
     if not title:
         raise ValueError("Say what needs doing.")
     a = actions()
-    a.append({"id": f"m{int(time.time() * 1000)}", "owner": owner, "title": title, "detail": (detail or "").strip()[:400], "due": (due or "").strip()[:30],
+    a.append({"id": f"m{int(time.time() * 1000)}", "owner": SHARED[0] if shared else owner, **({"owners": list(SHARED)} if shared else {}), "title": title, "detail": (detail or "").strip()[:400], "due": (due or "").strip()[:30],
               "done": False, "added": store.now(), "by": who})
     _set(K_ACTIONS, a)
     store.log_event("", "overview.add", {"owner": owner, "title": title}, who)
@@ -170,7 +184,7 @@ def auto_actions(gl):
         elif r["blocker"] == "live":
             out.append(("florie", f"Hand off {p}: tell them they are live and agree a daily cap", "", "/golive"))
         elif r["blocker"] in ("page", "postback", "signed"):
-            out.append(("ravi", f"{p} on {b}: {r['action']}", r["checks"][r["blocker"]]["detail"], "/golive"))
+            out.append((SHARED, f"{p} on {b}: {r['action']}", r["checks"][r["blocker"]]["detail"], "/golive"))
     try:
         import links
         affs = links.affiliates()
@@ -181,7 +195,7 @@ def auto_actions(gl):
                     links.link(aid, r["offer_id"])
                 except Exception as ex:
                     if "can't run this offer" in str(ex):
-                        out.append(("ravi", f"Approve {r['publisher']} on Everflow offer {r['offer_id']} ({r['offer']})",
+                        out.append((SHARED, f"Approve {r['publisher']} on Everflow offer {r['offer_id']} ({r['offer']})",
                                     "Everflow says they can't run this offer, so no tracking link can be made.", "/links"))
     except Exception:
         pass
@@ -201,7 +215,8 @@ def auto_actions(gl):
             out.append(("ryan", f"Legal review: {len(waiting)} brand pages waiting", ", ".join(waiting[:8]) + (" and more" if len(waiting) > 8 else ""), "/review"))
     except Exception:
         pass
-    return [{"id": "auto-" + re.sub(r"[^a-z0-9]+", "-", t.lower())[:60], "owner": o, "title": t, "detail": d, "link": l, "auto": True} for o, t, d, l in out]
+    return [{"id": "auto-" + re.sub(r"[^a-z0-9]+", "-", t.lower())[:60], "owner": o[0] if isinstance(o, list) else o,
+             **({"owners": list(o)} if isinstance(o, list) else {}), "title": t, "detail": d, "link": l, "auto": True} for o, t, d, l in out]
 
 
 def build(viewer=""):
@@ -210,10 +225,12 @@ def build(viewer=""):
     me = BY_EMAIL.get((viewer or "").lower(), "")
     queue = {p[0]: [] for p in PEOPLE}
     for x in auto_actions(gl):
-        queue[x["owner"]].append(x)
+        for o in owners(x):
+            queue.setdefault(o, []).append(x)
     for x in actions():
         if not x.get("done"):
-            queue.setdefault(x["owner"], []).append(x)
+            for o in owners(x):
+                queue.setdefault(o, []).append(x)
     done = [x for x in actions() if x.get("done")]
     done.sort(key=lambda x: x.get("done_at", ""), reverse=True)
     order = ([me] if me else []) + [p[0] for p in PEOPLE if p[0] != me]
