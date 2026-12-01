@@ -232,6 +232,14 @@ def ring(done, total):
             f'<text x="27" y="31.5">{done}/{total}</text></svg>')
 
 
+def _overview():
+    try:
+        import ui_overview
+        return ui_overview.section()
+    except Exception as ex:
+        return f'<p class="note2">Overview could not load: {e(str(ex)[:140])}</p>'
+
+
 def _golive():
     try:
         import ui_golive
@@ -272,8 +280,8 @@ def dashboard():
         note = "" if m["est_llm_cost"] is not None else '<p class="note">Set RATE_IN_PER_M and RATE_OUT_PER_M to see an estimated cost per page.</p>'
     else:
         met, note = '<div class="empty" style="grid-column:1/-1">No runs yet. Open a brand and hit Generate.</div>', ""
-    body = (f'<div class="pagehead"><div><h1>Brands</h1><p>One row in the Sheet is one brand. Generate a page, check the go-live list, ship.</p></div></div>'
-            f'{_golive()}'
+    body = (f'<div class="pagehead"><div><h1>Overview</h1><p>Where every brand, publisher and partner is, and what each person needs to do next.</p></div></div>'
+            f'{_overview()}{_golive()}'
             f'<div class="stats"><div class="stat"><span>Brands</span><b>{len(brands)}</b></div><div class="stat"><span>Ready to go live</span><b>{ready}<small>/ {len(brands)}</small></b></div>'
             f'<div class="stat"><span>Live now</span><b>{nlive}<small>/ {len(brands)}</small></b></div>'
             f'<div class="stat"><span>Pages generated</span><b>{m["runs"]}</b></div></div>'

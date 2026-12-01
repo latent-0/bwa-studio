@@ -135,6 +135,17 @@ def review_payload(slug, page="index"):
 def post(path, d):
     s = d.get("slug")
     try:
+        if path in ("/api/overview/done", "/api/overview/add"):
+            import overview
+            who = auth.who() or "studio"
+            try:
+                if path == "/api/overview/done":
+                    overview.mark(d.get("id", ""), bool(d.get("done")), who)
+                else:
+                    overview.add(d.get("owner", ""), d.get("title", ""), d.get("detail", ""), d.get("due", ""), who)
+            except ValueError as ex:
+                return 400, {"ok": False, "error": str(ex)}
+            return 200, {"ok": True}
         if path == "/api/links/make":
             import links
             if not str(d.get("affiliate", "")).isdigit() or not str(d.get("offer", "")).isdigit():
