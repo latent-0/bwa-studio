@@ -29,6 +29,11 @@ ui.CSS = ui.CSS + """
 .qi .due{font:600 11px var(--fb);color:var(--mut);white-space:nowrap}.qi .due.auto{border:0;color:var(--accent)}
 .qi a.go{font-size:12px}.qi small.shr{color:var(--accent);font-weight:500}
 .qempty{color:var(--faint);font-size:12.5px;padding:8px 0}
+.qn{font-size:12.5px;margin-top:6px;padding:6px 9px;border-radius:9px;background:var(--surface2);line-height:1.45}.qn b{font-weight:600}
+.qd{display:inline-block;font:700 10.5px var(--fb);letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:999px;margin-right:6px;background:var(--surface);color:var(--mut)}
+.qd.approved,.qd.done{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.qd.declined{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+details.qr{margin-top:6px}details.qr summary{cursor:pointer;font-size:12px;color:var(--accent);list-style:none}details.qr summary::-webkit-details-marker{display:none}
+details.qr textarea{width:100%;margin-top:6px;font:13px/1.45 var(--fb);padding:8px 10px;border-radius:9px}.qrb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.qrb .btn{height:30px;padding:0 11px;font-size:12px}
 .qadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.qadd select,.qadd input{height:34px}.qadd input[name=t]{flex:1 1 220px}.qadd input[name=d]{width:110px}
 .qdone{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.6}
 @media(max-width:700px){.flow{grid-auto-columns:minmax(150px,70vw)}}
@@ -54,7 +59,15 @@ def _item(x):
         right = f'<span class="due">{e(x["due"])}</span>' if x.get("due") else ""
     shared = (f'<small class="shr">Shared with {e(", ".join(NAMES.get(o, o) for o in x["owners"]))}: whoever gets to it first finishes it</small>'
               if len(x.get("owners") or []) > 1 else "")
-    return (f'<div class="qi">{box}<div><b>{e(x["title"])}</b>{f"<small>{e(x["detail"])}</small>" if x.get("detail") else ""}{shared}</div>{right}</div>')
+    thread = "".join(f'<div class="qn"><span class="qd {e(n.get("decision", "note"))}">{e(overview.DECISIONS.get(n.get("decision"), "Note"))}</span>'
+                     f'<b>{e(n.get("who", ""))}</b> <span class="mut">{e((n.get("ts") or "")[5:16])}</span>{(": " + e(n["text"])) if n.get("text") else ""}</div>'
+                     for n in x.get("notes", []))
+    form = (f'<details class="qr"><summary>Reply or decide</summary><textarea rows="2" placeholder="Type your decision, approval or note" aria-label="Reply to {e(x["title"])}"></textarea>'
+            f'<div class="qrb"><button class="btn primary" type="button" data-reply="{e(x["id"])}" data-dec="approved">Approve</button>'
+            f'<button class="btn" type="button" data-reply="{e(x["id"])}" data-dec="declined">Not approved</button>'
+            + ("" if x.get("auto") else f'<button class="btn" type="button" data-reply="{e(x["id"])}" data-dec="done">Done</button>')
+            + f'<button class="btn" type="button" data-reply="{e(x["id"])}" data-dec="note">Add note</button></div></details>')
+    return (f'<div class="qi">{box}<div><b>{e(x["title"])}</b>{f"<small>{e(x["detail"])}</small>" if x.get("detail") else ""}{shared}{thread}{form}</div>{right}</div>')
 
 
 NAMES = {}
@@ -78,7 +91,8 @@ def section():
             others += f'<section class="qcard">{card}</section>'
     opts = "".join(f'<option value="{k}">{e(v["name"])}</option>' for k, v in d["people"].items()) + \
         '<option value="shared">Ravi + Ryan + Jeff (shared)</option>'
-    done = "".join(f'<div>&#10003; {e(x["title"])} <span>({e(x.get("done_by") or d["people"].get(x["owner"], {}).get("name", ""))}, {e((x.get("done_at") or "")[5:16])})</span> '
+    done = "".join(f'<div>&#10003; {e(x["title"])}{(" &middot; <b>" + e(x["decision"]) + "</b>") if x.get("decision") else ""}'
+                   f'{(": " + e(x["notes"][-1]["text"][:160])) if x.get("notes") and x["notes"][-1].get("text") else ""} <span>({e(x.get("done_by") or d["people"].get(x["owner"], {}).get("name", ""))}, {e((x.get("done_at") or "")[5:16])})</span> '
                    f'<a href="#" data-undo="{e(x["id"])}">undo</a></div>' for x in d["done"])
     total = sum(len(v) for v in d["queue"].values())
     return (f'<div class="ovw"><div class="ovhead"><h2>Where we are</h2><span>Live from Everflow, Ringba, the sites and Partner onboarding. Updated {e(d["made"][5:16])}.</span></div>'
@@ -90,6 +104,9 @@ def section():
             + (f'<div class="qdone"><b>Recently done</b>{done}</div>' if done else "") + "</div>"
             + """<script>(function(){
 document.querySelectorAll('[data-done]').forEach(function(c){c.onchange=function(){c.disabled=true;post('/api/overview/done',{id:c.getAttribute('data-done'),done:true}).then(function(r){if(r.ok){toast('Done',true);setTimeout(function(){location.reload()},500);}else{toast(r.j.error||'Could not save',false);c.disabled=false;c.checked=false;}});};});
+document.querySelectorAll('[data-reply]').forEach(function(b){b.onclick=function(){var t=b.closest('details').querySelector('textarea');
+ b.disabled=true;post('/api/overview/reply',{id:b.getAttribute('data-reply'),decision:b.getAttribute('data-dec'),text:t.value}).then(function(r){
+ if(r.ok){toast('Saved',true);setTimeout(function(){location.reload()},500);}else{toast(r.j.error||'Could not save',false);b.disabled=false;}});};});
 document.querySelectorAll('[data-undo]').forEach(function(a){a.onclick=function(ev){ev.preventDefault();post('/api/overview/done',{id:a.getAttribute('data-undo'),done:false}).then(function(){location.reload()});};});
 var f=document.getElementById('qadd');if(f){f.onsubmit=function(ev){ev.preventDefault();post('/api/overview/add',{owner:f.o.value,title:f.t.value,due:f.d.value}).then(function(r){if(r.ok){location.reload();}else{toast(r.j.error||'Could not add',false);}});};}
 })();</script>""")

@@ -12,7 +12,8 @@ import time
 
 import store
 
-K_ACTIONS, K_BUYERS = "overview_actions", "overview_buyer_check"
+K_ACTIONS, K_BUYERS, K_NOTES = "overview_actions", "overview_buyer_check", "overview_notes"
+DECISIONS = {"approved": "Approved", "declined": "Not approved", "done": "Done", "note": "Note"}
 SHARED = ["ravi", "ryan", "jeff"]  # owners for setup work with no clear owner (Ringba, Everflow, pricing): whoever gets to it first finishes it
 # manual actions moved to the shared owners (matched on the start of the title, after any "Name: " prefix)
 SHARED_TITLES = ("set per-call buyer bids", "add numbers to the final expense ring pool", "turn off debt center's duplicate everflow postback")
@@ -93,6 +94,30 @@ def mark(aid, done, who):
             store.log_event("", "overview.done" if done else "overview.reopen", {"title": x["title"]}, who)
             return
     raise ValueError("That action is no longer here. Refresh the page.")
+
+
+def notes():
+    """{action id: [{who, ts, text, decision}]}, for team actions and the ones worked out from the systems alike."""
+    return _get(K_NOTES, {})
+
+
+def reply(aid, text, decision, who):
+    """A written reply on an action: a decision or approval with its reasons, or just a note. Approved, not approved and done close a team action."""
+    text = (text or "").strip()[:2000]
+    if decision not in DECISIONS:
+        raise ValueError("Pick approve, not approved, done or note.")
+    if not text and decision == "note":
+        raise ValueError("Type your note first.")
+    n = notes()
+    n.setdefault(aid, []).append({"who": who, "ts": store.now(), "text": text, "decision": decision})
+    _set(K_NOTES, n)
+    a = actions()
+    x = next((y for y in a if y["id"] == aid), None)
+    if x and decision != "note":
+        x["done"], x["done_at"], x["done_by"], x["decision"] = True, store.now(), who, DECISIONS[decision]
+        _set(K_ACTIONS, a)
+    title = x["title"] if x else aid
+    store.log_event("", "overview.reply", {"title": title, "decision": DECISIONS[decision], "text": text[:300]}, who)
 
 
 # ---------------------------------------------------------------- lanes
@@ -231,7 +256,11 @@ def build(viewer=""):
         if not x.get("done"):
             for o in owners(x):
                 queue.setdefault(o, []).append(x)
-    done = [x for x in actions() if x.get("done")]
+    nts = notes()
+    for lst in queue.values():
+        for x in lst:
+            x["notes"] = nts.get(x["id"], [])
+    done = [dict(x, notes=nts.get(x["id"], [])) for x in actions() if x.get("done")]
     done.sort(key=lambda x: x.get("done_at", ""), reverse=True)
     order = ([me] if me else []) + [p[0] for p in PEOPLE if p[0] != me]
     return {"me": me, "order": order, "people": {p[0]: {"name": p[1], "role": p[3]} for p in PEOPLE}, "queue": queue, "done": done[:8],

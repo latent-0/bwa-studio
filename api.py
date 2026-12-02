@@ -135,6 +135,13 @@ def review_payload(slug, page="index"):
 def post(path, d):
     s = d.get("slug")
     try:
+        if path == "/api/overview/reply":
+            import overview
+            try:
+                overview.reply(d.get("id", ""), d.get("text", ""), d.get("decision", "note"), auth.who() or "studio")
+            except ValueError as ex:
+                return 400, {"ok": False, "error": str(ex)}
+            return 200, {"ok": True}
         if path in ("/api/overview/done", "/api/overview/add"):
             import overview
             who = auth.who() or "studio"
