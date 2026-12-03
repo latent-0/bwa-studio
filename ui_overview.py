@@ -79,7 +79,7 @@ def section():
         NAMES.update({k: v["name"] for k, v in d["people"].items()})
     except Exception as ex:
         return f'<p class="note2">Overview could not load: {e(str(ex)[:160])}</p>'
-    lanes = "".join(_lane(t, s, st) for t, s, st in d["lanes"])
+    lanes = "".join(_lane(t, s, st) for t, s, st in d["lanes"][:1]) +         '<div id="cmpwrap"><div class="sbload">Loading campaigns by brand...</div></div>' + "".join(_lane(t, s, st) for t, s, st in d["lanes"][1:])
     mine, others = "", ""
     for k in d["order"]:
         p, items = d["people"][k], d["queue"].get(k, [])

@@ -187,6 +187,9 @@ class H(BaseHTTPRequestHandler):
                 try:
                     import lot
                     lot.build(save=True)  # the daily snapshot the lot report compares against
+                    import scoreboard
+                    scoreboard.build()
+                    scoreboard.campaigns(fresh=True)
                 except Exception:
                     pass
                 return self.json({"ok": True, "brands": len(res), "seconds": round(time.time() - t0, 1)})

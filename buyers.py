@@ -11,7 +11,7 @@ import time
 
 import store
 
-KINDS = {"buyer": "Buyer", "publisher": "Publisher"}
+KINDS = {"buyer": "Demand partner (buyer)", "publisher": "Supply partner (publisher)"}  # Jeff, 3 Dec: supply and demand partners
 
 # (key, label, what it means) per partner type. Buyer steps follow the SOP; publisher steps follow the same shape for traffic partners.
 STEPS_BY_KIND = {

@@ -189,6 +189,8 @@ def partner_lane():
     import buyers
     cols = {x[0]: [] for x in buyers.STAGES}
     for b in buyers.all_buyers():
+        if buyers.kind_of(b) != "buyer":  # supply partners (publishers) are in the supply lane
+            continue
         sg = buyers.stages(b)
         cur = next((x for x in sg if x["state"] == "current"), sg[-1])
         cols[cur["key"]].append(b.get("company") or "Partner")
@@ -265,6 +267,6 @@ def build(viewer=""):
     order = ([me] if me else []) + [p[0] for p in PEOPLE if p[0] != me]
     return {"me": me, "order": order, "people": {p[0]: {"name": p[1], "role": p[3]} for p in PEOPLE}, "queue": queue, "done": done[:8],
             "lanes": [("Brands: open for business", "Three gates: the page is live, calls are tracked, a buyer takes the calls. Each brand sits at the gate it is working on.", brand_lane()),
-                      ("Publishers: signed to live", "Each publisher sits at the step blocking them, and proves a matched test call before sending traffic.", publisher_lane(gl)),
-                      ("Partners: onboarding milestones", "Buyers and publishers moving through the six onboarding milestones.", partner_lane())],
+                      ("Supply partners: signed to live", "Publishers and affiliates who send us traffic. Each sits at the step blocking them, and proves a matched test call before sending traffic.", publisher_lane(gl)),
+                      ("Demand partners: onboarding", "Buyers who take our calls and leads, moving through the six onboarding milestones.", partner_lane())],
             "made": gl.get("made", "")}
