@@ -1,1 +1,35 @@
-<script src="//b-js.ringba.com/CAac8b26e4faf54509b3e1c43f1865f82f" async></script>
+<!-- Tracking, same as the client's debt.center page: AWIN mastertag, AWIN and Everflow ids handed to Ringba as tags, then the Ringba campaign. -->
+<script src="https://www.dwin1.com/124074.js" defer></script>
+<script>
+(function(){
+  window._rgba_tags = window._rgba_tags || [];
+  var params = new URLSearchParams(window.location.search);
+  // AWIN
+  var awc = params.get('awc') || params.get('awc_check') || sessionStorage.getItem('awc') || '';
+  var orderRef = params.get('order_ref') || sessionStorage.getItem('awin_order_ref') || '';
+  var isAWINClick = awc !== '';
+  if (isAWINClick && !orderRef) { orderRef = 'BWA_' + Date.now() + '_' + Math.random().toString(36).substr(2,9); }
+  // Everflow
+  var everflowTransactionId = params.get('everflow_transaction_id') || params.get('transaction_id') || sessionStorage.getItem('everflow_transaction_id') || '';
+  var everflowSourceId = params.get('everflow_source_id') || params.get('source_id') || sessionStorage.getItem('everflow_source_id') || '';
+  var everflowSub1 = params.get('everflow_sub1') || params.get('sub1') || sessionStorage.getItem('everflow_sub1') || '';
+  var awcCheck = params.get('awc_check') || sessionStorage.getItem('awc_check') || awc;
+  if (awc) { sessionStorage.setItem('awc', awc); localStorage.setItem('awc', awc); }
+  if (orderRef) sessionStorage.setItem('awin_order_ref', orderRef);
+  if (everflowTransactionId) { sessionStorage.setItem('everflow_transaction_id', everflowTransactionId); localStorage.setItem('everflow_transaction_id', everflowTransactionId); }
+  if (everflowSourceId) sessionStorage.setItem('everflow_source_id', everflowSourceId);
+  if (everflowSub1) sessionStorage.setItem('everflow_sub1', everflowSub1);
+  if (awcCheck) sessionStorage.setItem('awc_check', awcCheck);
+  // Tags for Ringba, all pushed before the Ringba script loads
+  if (isAWINClick && awc) window._rgba_tags.push({awc: awc});
+  if (isAWINClick && orderRef) window._rgba_tags.push({order_ref: orderRef});
+  if (isAWINClick && awcCheck) window._rgba_tags.push({awc_check: awcCheck});
+  if (everflowTransactionId) window._rgba_tags.push({everflow_transaction_id: everflowTransactionId});
+  if (everflowSourceId) window._rgba_tags.push({everflow_source_id: everflowSourceId});
+  if (everflowSub1) window._rgba_tags.push({everflow_sub1: everflowSub1});
+  var rb = document.createElement('script');
+  rb.src = '//b-js.ringba.com/CAac8b26e4faf54509b3e1c43f1865f82f';
+  rb.async = true;
+  document.head.appendChild(rb);
+})();
+</script>

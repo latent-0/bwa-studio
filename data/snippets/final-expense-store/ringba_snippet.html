@@ -1,1 +1,45 @@
+<!-- Tracking, same as the client's finalexpense.store page: AWIN mastertag, AWIN and Everflow ids handed to Ringba as tags, then the Ringba campaign. -->
+<script src="https://www.dwin1.com/124074.js" defer></script>
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  // AWIN
+  var awc = params.get('awc') || localStorage.getItem('awc') || '';
+  if (awc) {
+    localStorage.setItem('awc', awc);
+    sessionStorage.setItem('awc', awc);
+    document.cookie = 'awc=' + encodeURIComponent(awc) + '; max-age=2592000; path=/; secure; samesite=lax';
+  }
+  var orderRef = sessionStorage.getItem('awin_order_ref');
+  if (!orderRef) {
+    orderRef = 'BWA_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    sessionStorage.setItem('awin_order_ref', orderRef);
+  }
+  window.awinOrderRef = orderRef;
+  window._rgba_tags = window._rgba_tags || [];
+  window._rgba_tags.push({awc: awc});
+  window._rgba_tags.push({order_ref: orderRef});
+  // Everflow
+  var ef = {
+    transaction_id: params.get('everflow_transaction_id') || params.get('transaction_id') || params.get('_ef_transaction_id') || sessionStorage.getItem('everflow_transaction_id') || '',
+    affiliate_id: params.get('everflow_affiliate_id') || params.get('affiliate_id') || params.get('affid') || sessionStorage.getItem('everflow_affiliate_id') || '',
+    offer_id: params.get('everflow_offer_id') || params.get('offer_id') || params.get('oid') || sessionStorage.getItem('everflow_offer_id') || '',
+    source_id: params.get('everflow_source_id') || params.get('source_id') || params.get('sid') || sessionStorage.getItem('everflow_source_id') || '',
+    sub1: params.get('everflow_sub1') || params.get('sub1') || sessionStorage.getItem('everflow_sub1') || '',
+    sub2: params.get('everflow_sub2') || params.get('sub2') || sessionStorage.getItem('everflow_sub2') || '',
+    sub3: params.get('everflow_sub3') || params.get('sub3') || sessionStorage.getItem('everflow_sub3') || '',
+    sub4: params.get('everflow_sub4') || params.get('sub4') || sessionStorage.getItem('everflow_sub4') || '',
+    sub5: params.get('everflow_sub5') || params.get('sub5') || sessionStorage.getItem('everflow_sub5') || ''
+  };
+  if (ef.transaction_id) { sessionStorage.setItem('everflow_transaction_id', ef.transaction_id); localStorage.setItem('everflow_transaction_id', ef.transaction_id); }
+  if (ef.affiliate_id) sessionStorage.setItem('everflow_affiliate_id', ef.affiliate_id);
+  if (ef.offer_id) sessionStorage.setItem('everflow_offer_id', ef.offer_id);
+  if (ef.source_id) sessionStorage.setItem('everflow_source_id', ef.source_id);
+  ['sub1', 'sub2', 'sub3', 'sub4', 'sub5'].forEach(function(sub) { if (ef[sub]) sessionStorage.setItem('everflow_' + sub, ef[sub]); });
+  window.everflowTracking = ef;
+  if (ef.transaction_id) window._rgba_tags.push({everflow_transaction_id: ef.transaction_id});
+  if (ef.affiliate_id) window._rgba_tags.push({everflow_affiliate_id: ef.affiliate_id});
+  if (ef.source_id) window._rgba_tags.push({everflow_source_id: ef.source_id});
+})();
+</script>
 <script src="//b-js.ringba.com/CA4feee4c2ae4d4517870a7af501abf764" async></script>
