@@ -56,6 +56,8 @@ def _page_check(url, campaigns, cache):
     if page not in cache:
         try:
             t = urllib.request.urlopen(urllib.request.Request(page, headers={"User-Agent": "Mozilla/5.0"}), timeout=15).read().decode("utf-8", "replace")
+            # page builders (GoHighLevel, for one) keep custom code as escaped JSON: "\u002F" or "\/" for "/"
+            t = re.sub(r"\\+/", "/", re.sub(r"\\+u002[fF]", "/", t))
             cache[page] = re.findall(r"b-js\.ringba\.com/(CA[0-9a-fA-F]+)", t)
         except Exception as ex:
             cache[page] = "error: " + str(ex)[:80]
@@ -116,7 +118,7 @@ def action(blocker, r, o, brand):
     lp_page = f"https://lp.{_domain(o['url'])}/" if _domain(o["url"]) else "the brand's lp. page"
     return {
         "signed": "Approve the publisher's Everflow account and give them the offer.",
-        "page": f"Point offer {o['id']} in Everflow at a page with the Ringba tag ({lp_page}), keeping the everflow_transaction_id and everflow_source_id parameters.",
+        "page": f"Point offer {o['id']} in Everflow at a page that loads the brand's Ringba script and passes everflow_transaction_id to it ({lp_page} does).",
         "postback": "Add the Everflow pixel on the Ringba campaign (event: converted, with the everflow_transaction_id tag).",
         "click": "Send the publisher their tracking link and ask for one test click.",
         "call": "Place a test call from the publisher's link: click it, call the number on the page, stay on 2+ minutes, then check Everflow for the conversion.",

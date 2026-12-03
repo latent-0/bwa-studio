@@ -32,6 +32,9 @@ ui.CSS = ui.CSS + """
 .qn{font-size:12.5px;margin-top:6px;padding:6px 9px;border-radius:9px;background:var(--surface2);line-height:1.45}.qn b{font-weight:600}
 .qd{display:inline-block;font:700 10.5px var(--fb);letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:999px;margin-right:6px;background:var(--surface);color:var(--mut)}
 .qd.approved,.qd.done{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.qd.declined{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+details.qhow{margin-top:5px}details.qhow summary{cursor:pointer;font:600 12px var(--fb);color:var(--ink);list-style:none}details.qhow summary::-webkit-details-marker{display:none}
+details.qhow summary:before{content:"\\25B8  ";color:var(--accent)}details.qhow[open] summary:before{content:"\\25BE  "}
+details.qhow ol{margin:5px 0 2px;padding-left:20px;font-size:12.5px;line-height:1.5;color:var(--ink)}
 details.qr{margin-top:6px}details.qr summary{cursor:pointer;font-size:12px;color:var(--accent);list-style:none}details.qr summary::-webkit-details-marker{display:none}
 details.qr textarea{width:100%;margin-top:6px;font:13px/1.45 var(--fb);padding:8px 10px;border-radius:9px}.qrb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.qrb .btn{height:30px;padding:0 11px;font-size:12px}
 .qadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.qadd select,.qadd input{height:34px}.qadd input[name=t]{flex:1 1 220px}.qadd input[name=d]{width:110px}
@@ -62,12 +65,15 @@ def _item(x):
     thread = "".join(f'<div class="qn"><span class="qd {e(n.get("decision", "note"))}">{e(overview.DECISIONS.get(n.get("decision"), "Note"))}</span>'
                      f'<b>{e(n.get("who", ""))}</b> <span class="mut">{e((n.get("ts") or "")[5:16])}</span>{(": " + e(n["text"])) if n.get("text") else ""}</div>'
                      for n in x.get("notes", []))
+    steps = x.get("how") or []
+    howto = (f'<details class="qhow"><summary>How to do it ({len(steps)} step{"s" if len(steps) != 1 else ""})</summary><ol>'
+             + "".join(f"<li>{e(t)}</li>" for t in steps) + "</ol></details>") if steps else ""
     form = (f'<details class="qr"><summary>Reply or decide</summary><textarea rows="2" placeholder="Type your decision, approval or note" aria-label="Reply to {e(x["title"])}"></textarea>'
             f'<div class="qrb"><button class="btn primary" type="button" data-reply="{e(x["id"])}" data-dec="approved">Approve</button>'
             f'<button class="btn" type="button" data-reply="{e(x["id"])}" data-dec="declined">Not approved</button>'
             + ("" if x.get("auto") else f'<button class="btn" type="button" data-reply="{e(x["id"])}" data-dec="done">Done</button>')
             + f'<button class="btn" type="button" data-reply="{e(x["id"])}" data-dec="note">Add note</button></div></details>')
-    return (f'<div class="qi">{box}<div><b>{e(x["title"])}</b>{f"<small>{e(x["detail"])}</small>" if x.get("detail") else ""}{shared}{thread}{form}</div>{right}</div>')
+    return (f'<div class="qi">{box}<div><b>{e(x["title"])}</b>{f"<small>{e(x["detail"])}</small>" if x.get("detail") else ""}{howto}{shared}{thread}{form}</div>{right}</div>')
 
 
 NAMES = {}
