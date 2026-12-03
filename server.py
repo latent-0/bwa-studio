@@ -190,6 +190,8 @@ class H(BaseHTTPRequestHandler):
                     import scoreboard
                     scoreboard.build()
                     scoreboard.campaigns(fresh=True)
+                    import traffic
+                    traffic.daily(fresh=True)
                 except Exception:
                     pass
                 return self.json({"ok": True, "brands": len(res), "seconds": round(time.time() - t0, 1)})
@@ -221,6 +223,9 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, ui_review.review_page(parts[1]))
             if parts == ["crm"]:
                 return self.send(200, ui2.crm_page())
+            if parts == ["leads"]:
+                import ui_traffic
+                return self.send(200, ui_traffic.leads_page())
             if parts == ["links"]:
                 import ui_links
                 return self.send(200, ui_links.links_page())

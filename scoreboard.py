@@ -118,6 +118,23 @@ def _posts_to_everflow(names_to_ids):
     return {k for k, v in c["ids"].items() if v}
 
 
+def _sum(rows, ours):
+    """Totals for our brands (ours=True) or for everything else, the existing call-transfer business (ours=False)."""
+    t = {"revenue": 0.0, "payout": 0.0, "calls": 0, "conv": 0, "clicks": 0}
+    for r in rows:
+        if (r["brand"] != OTHER) != ours:
+            continue
+        t["calls"] += r.get("calls", 0)
+        t["clicks"] += r.get("clicks", 0)
+        if r["source"] == "Everflow" or r.get("money_counted"):
+            t["revenue"] += r["revenue"]
+            t["payout"] += r["payout"]
+            t["conv"] += r["conv"]
+    t = {k: (round(v, 2) if isinstance(v, float) else v) for k, v in t.items()}
+    t["profit"] = round(t["revenue"] - t["payout"], 2)
+    return t
+
+
 def build():
     import integrations as I
     t0 = time.time()
@@ -155,7 +172,7 @@ def build():
                 tot["conv"] += r["conv"]
         tot = {k: (round(v, 2) if isinstance(v, float) else v) for k, v in tot.items()}
         tot["profit"] = round(tot["revenue"] - tot["payout"], 2)
-        periods[key] = dict(tot, label=label)
+        periods[key] = dict(tot, label=label, ours=_sum(rows, True), other=_sum(rows, False))
         raw[key] = rows
 
     def group(rows, field):

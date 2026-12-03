@@ -58,9 +58,17 @@ RUNBOOK = """<section class="panel" style="padding:18px 20px"><h2 style="margin:
 </ol></section>"""
 
 
+def _daily():
+    try:
+        import ui_traffic
+        return ui_traffic.daily_html()
+    except Exception as ex:
+        return f'<p class="note2">Daily traffic could not load: {e(str(ex)[:140])}</p>'
+
+
 def golive_page():
     body = (f'<div class="pagehead"><div><h1>Supply partners: go-live</h1><p>Every signed publisher on one of our offers, checked step by step from signed to live, '
             f'with the one thing blocking each.</p></div><div><button class="btn" id="glr" type="button">{ico("clock")}Check again</button></div></div>'
-            f'{section(full=True)}{RUNBOOK}')
+            f'{_daily()}{section(full=True)}{RUNBOOK}')
     js = """<script>(function(){var r=document.getElementById('glr');r.onclick=function(){r.disabled=true;fetch('/api/golive/refresh',{method:'POST',body:'{}'}).then(function(x){return x.json();}).then(function(j){if(j.ok){location.reload();}else{toast(j.error||'Check failed',false);r.disabled=false;}}).catch(function(){toast('Check failed',false);r.disabled=false;});};})();</script>"""
     return shell("Supply partners", body, "golive", "<b>Supply partners</b>", js)

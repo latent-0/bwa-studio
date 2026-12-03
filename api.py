@@ -61,6 +61,8 @@ def get(parts, query=None):
         if (query or {}).get("fresh"):
             scoreboard.build()
             scoreboard.campaigns(fresh=True)
+            import traffic
+            traffic.daily(fresh=True)
         try:
             return 200, {"ok": True, "scoreboard": ui_scoreboard.scoreboard_html(), "campaigns": ui_scoreboard.campaigns_html()}
         except Exception as ex:
@@ -253,6 +255,20 @@ def post(path, d):
                 store.log_event(s, "legal.signoff_stale", {"reason": "Text added after sign-off"}, by)
             integrations.refresh_stage(s)
             return 200, {**review_payload(s, page), "ok": True}
+        if path in ("/api/clickdef", "/api/leads/day", "/api/leads/cap"):
+            import traffic
+            who = auth.who() or "studio"
+            try:
+                if path == "/api/clickdef":
+                    traffic.set_definition(d.get("offer_id", ""), d.get("meaning", ""), who)
+                elif path == "/api/leads/day":
+                    traffic.add_day(d.get("vertical", ""), d.get("day", ""), d.get("spend"), d.get("leads"), d.get("sold"), d.get("revenue"), who)
+                else:
+                    traffic.save_cap(d.get("vertical", ""), d.get("cap"), d.get("target_cost"), d.get("price"), who)
+            except ValueError as ex:
+                return 400, {"ok": False, "error": str(ex)}
+            store.log_event("", "traffic." + path.rsplit("/", 1)[1], {k: d.get(k) for k in ("offer_id", "meaning", "vertical", "day", "spend", "leads", "sold", "revenue", "cap")}, who)
+            return 200, {"ok": True}
         if path == "/api/review/forget":
             import wording
             page = d.get("page") or "index"
