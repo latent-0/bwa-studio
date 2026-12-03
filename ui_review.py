@@ -103,7 +103,7 @@ def _look_panel(slug, b):
             f'<button class="btn primary" type="button" id="lksave"><span class="spin"></span>Save colours</button></div>'
             f'<div class="lkprev">Preview <b id="lkbp" style="background:{e(p)}">Heading area</b><b id="lkba" style="background:{e(a)}">Call now</b></div>'
             f'<p class="hint">Saving rebuilds the page and its legal pages with the new look. Deployed brand sites pick it up on their next deploy.</p></div></section>'
-            + """<script>(function(){var slug='""" + e(slug) + """',$=function(i){return document.getElementById(i);};
+            + """<script>(function(){var slug='""" + e(slug) + """',$=function(i){return document.getElementById(i);};var post=window.post||function(u,b){return fetch(u,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};},function(){return {ok:r.ok,j:{}};});});};
 function after(r,msg){if(r.ok){toast(msg,true);var rl=$('rvreload');if(rl)rl.click();setTimeout(function(){location.reload();},900);}else{toast((r.j&&r.j.error)||'Could not save',false);}}
 function pair(c,t,sw){$(c).oninput=function(){$(t).value=$(c).value;$(sw).style.background=$(c).value;};$(t).oninput=function(){if(/^#[0-9a-fA-F]{6}$/.test($(t).value)){$(c).value=$(t).value;$(sw).style.background=$(t).value;}};}
 pair('lkpc','lkp','lkbp');pair('lkac','lka','lkba');
@@ -141,7 +141,7 @@ def _tags_panel(slug):
             f'<div class="tgadd"><input id="tgname" placeholder="Name, e.g. Meta pixel" aria-label="Tag name"><select id="tgcat" aria-label="Cookie category">{cats}</select>'
             f'<textarea id="tgcode" placeholder="Paste the full snippet here, including the &lt;script&gt; tags" aria-label="Tag code"></textarea>'
             f'<button class="btn primary" type="button" id="tgadd">Add tag</button></div></section>'
-            + """<script>(function(){var slug='""" + e(slug) + """',$=function(i){return document.getElementById(i);};
+            + """<script>(function(){var slug='""" + e(slug) + """',$=function(i){return document.getElementById(i);};var post=window.post||function(u,b){return fetch(u,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};},function(){return {ok:r.ok,j:{}};});});};
 function done(r,m){if(r.ok){toast(m,true);setTimeout(function(){location.reload();},600);}else{toast((r.j&&r.j.error)||'Could not save',false);}}
 $('tgadd').onclick=function(){post('/api/brand/tags',{slug:slug,action:'add',name:$('tgname').value,category:$('tgcat').value,code:$('tgcode').value}).then(function(r){done(r,'Tag added: live within a few minutes');});};
 document.querySelectorAll('[data-tgon]').forEach(function(b){b.onclick=function(){post('/api/brand/tags',{slug:slug,id:b.getAttribute('data-tgon'),on:b.getAttribute('data-v')==='1'}).then(function(r){done(r,'Saved');});};});
