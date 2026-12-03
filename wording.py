@@ -67,11 +67,54 @@ def fingerprint(slug):
     for pg, ed in d.get("pages", {}).items():
         if ed:
             body[pg] = {k: v["text"] for k, v in ed.items()}
+    for pg, ad in d.get("adds", {}).items():
+        if ad:
+            body["adds:" + pg] = [[a["after"], a.get("kind"), a["text"]] for a in ad]
     return hashlib.sha1(json.dumps(body, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
 
 
+def adds_for(d, page="index"):
+    """New paragraphs and headings added to one page: [{id, after, kind, text, by, ts}], placed after the line whose original text is `after`."""
+    return d.setdefault("adds", {}).setdefault(page, [])
+
+
+def _add_html(a, anchor_tag):
+    paras = [x.strip() for x in re.split(r"\n\s*\n", a["text"]) if x.strip()]
+    if a.get("kind") == "heading":
+        return "".join(f'<h2 data-bw-added="{a["id"]}">{html.escape(x, quote=False)}</h2>' for x in paras)
+    tag = "li" if anchor_tag == "li" else "p"
+    return "".join(f'<{tag} data-bw-added="{a["id"]}">' + html.escape(x, quote=False).replace("\n", "<br>") + f"</{tag}>" for x in paras)
+
+
+def insert_adds(page, adds):
+    """Places each added paragraph after the end of the block that holds its anchor line; at the end of the content if the line is gone."""
+    if not adds:
+        return page
+    for a in reversed(adds):  # reversed, so several additions after the same line keep the order they were added in
+        spot, tag = None, "p"
+        for st, en, text, _t, _r in _segments(page):
+            if text == a.get("after"):
+                tag = _block_tag(page, st) or "p"
+                close = page.find(f"</{tag}>", en)
+                spot = close + len(f"</{tag}>") if close >= 0 else en
+                break
+        if spot is None:  # the anchor line no longer exists: put it at the end of the main content
+            for marker in ("</main>", "</div></body>", "</body>"):
+                i = page.rfind(marker)
+                if i >= 0:
+                    spot = i
+                    break
+        page = page[:spot] + _add_html(a, tag) + page[spot:]
+    return page
+
+
+def render(page_html, d, page="index"):
+    """The page as served: the generator's base, plus added text, plus wording edits."""
+    return apply(insert_adds(page_html, adds_for(d, page)), edits_for(d, page))
+
+
 def total_edits(d):
-    return len(d["edits"]) + sum(len(v) for v in d.get("pages", {}).values())
+    return len(d["edits"]) + sum(len(v) for v in d.get("pages", {}).values()) + sum(len(v) for v in d.get("adds", {}).values())
 
 
 def load(slug):
@@ -185,9 +228,9 @@ def after_build(slug, page="index"):
     html_ = p.read_text(encoding="utf-8")
     DIR.mkdir(parents=True, exist_ok=True)
     _base_file(slug, page).write_text(html_, encoding="utf-8")
-    edits = edits_for(load(slug), page)
-    if edits:
-        p.write_text(apply(html_, edits), encoding="utf-8")
+    d = load(slug)
+    if edits_for(d, page) or adds_for(d, page):
+        p.write_text(render(html_, d, page), encoding="utf-8")
 
 
 def blocks(slug, page="index"):
@@ -238,11 +281,62 @@ def save(slug, changes, by, page="index"):
         DIR.mkdir(parents=True, exist_ok=True)
         _base_file(slug, page).write_text(html_, encoding="utf-8")
     _save(slug, d)
-    _page_file(slug, page).write_text(apply(html_, edits), encoding="utf-8")
+    _page_file(slug, page).write_text(render(html_, d, page), encoding="utf-8")
     import store
     title = dict((k, t) for k, t, _ in pages())[page]
     store.log_event(slug, "legal.wording_edited", {"page": page, "title": title, "changes": log[:40], "count": n}, by)
     return n
+
+
+def add_text(slug, page, after, text, kind, by):
+    """Adds a new paragraph (or heading) after the line `after` (its original text). Blank lines in `text` start new paragraphs."""
+    html_ = base(slug, _check(page))
+    if html_ is None:
+        raise ValueError("Generate the page first.")
+    text = str(text or "").strip()
+    if not text:
+        raise ValueError("Type the text to add.")
+    if len(text) > 20000:
+        raise ValueError("That is too long for one addition (20,000 characters). Split it into a few.")
+    d = load(slug)
+    after = _norm(after or "")
+    adds_for(d, page).append({"id": hashlib.sha1(f"{time.time()}{text[:50]}".encode()).hexdigest()[:10], "after": after,
+                              "kind": "heading" if kind == "heading" else "paragraph", "text": text, "by": by, "ts": time.strftime("%Y-%m-%d %H:%M")})
+    _keep_base(slug, page, html_)
+    _save(slug, d)
+    _page_file(slug, page).write_text(render(html_, d, page), encoding="utf-8")
+    import store
+    title = dict((k, t) for k, t, _ in pages())[page]
+    store.log_event(slug, "legal.text_added", {"page": page, "title": title, "after": after[:200], "text": text[:600]}, by)
+
+
+def change_add(slug, page, aid, text, by, remove=False):
+    """Edits or removes an added paragraph."""
+    html_ = base(slug, _check(page))
+    d = load(slug)
+    lst = adds_for(d, page)
+    a = next((x for x in lst if x["id"] == aid), None)
+    if not a:
+        raise ValueError("That added text is no longer here. Refresh the page.")
+    if remove:
+        lst.remove(a)
+    else:
+        text = str(text or "").strip()
+        if not text:
+            raise ValueError("Text cannot be empty. Use Remove to take it out.")
+        a.update(text=text, by=by, ts=time.strftime("%Y-%m-%d %H:%M"))
+    _save(slug, d)
+    if html_ is not None:
+        _page_file(slug, page).write_text(render(html_, d, page), encoding="utf-8")
+    import store
+    title = dict((k, t) for k, t, _ in pages())[page]
+    store.log_event(slug, "legal.text_removed" if remove else "legal.text_added", {"page": page, "title": title, "text": (a["text"])[:600]}, by)
+
+
+def _keep_base(slug, page, html_):
+    if not _base_file(slug, page).exists():
+        DIR.mkdir(parents=True, exist_ok=True)
+        _base_file(slug, page).write_text(html_, encoding="utf-8")
 
 
 def forget(slug, original, by, page="index"):

@@ -129,6 +129,7 @@ def review_payload(slug, page="index"):
     rec = wording.load(slug)
     pages = [{"key": k, "title": t, "file": f, "exists": (core.OUT / slug / f).exists(), "edits": len(wording.edits_for(rec, k))} for k, t, f in wording.pages()]
     return {"slug": slug, "name": b["name"], "page": page, "pages": pages, "status": compliance.status(slug), "blocks": blks, "unmatched": unmatched, "loose_flags": loose,
+            "adds": wording.adds_for(rec, page),
             "live": publish.live_status(slug)["live"], "who": auth.who() or ""}
 
 
@@ -227,6 +228,21 @@ def post(path, d):
                     return 400, {**review_payload(s, page), "ok": False, "error": msg + " Not signed off yet: " + str(ex)}
             integrations.refresh_stage(s)
             return 200, {**review_payload(s, page), "ok": True, "message": msg, "changed": n}
+        if path in ("/api/review/add", "/api/review/add_change"):
+            import wording
+            by = auth.who() or (d.get("by") or "").strip()
+            if not by:
+                raise ValueError("Enter your name so the change is recorded against you.")
+            page = d.get("page") or "index"
+            was = compliance.status(s)["state"]
+            if path == "/api/review/add":
+                wording.add_text(s, page, d.get("after", ""), d.get("text", ""), d.get("kind", "paragraph"), by)
+            else:
+                wording.change_add(s, page, d.get("id", ""), d.get("text", ""), by, remove=bool(d.get("remove")))
+            if was == "approved" and compliance.status(s)["state"] == "stale":
+                store.log_event(s, "legal.signoff_stale", {"reason": "Text added after sign-off"}, by)
+            integrations.refresh_stage(s)
+            return 200, {**review_payload(s, page), "ok": True}
         if path == "/api/review/forget":
             import wording
             page = d.get("page") or "index"

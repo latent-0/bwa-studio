@@ -4,6 +4,7 @@ import ui
 from ui import e, ico, shell
 
 ui.CSS = ui.CSS + """
+.rvrow.added{border-left:3px solid var(--accent)}.rvrow.adding{border:1.5px dashed var(--accent)}.rvrow.added textarea,.rvrow.adding textarea{width:100%;margin-top:6px}
 .rvtbl td:first-child{min-width:220px}
 .rvst{display:flex;align-items:center;gap:8px}
 .rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,44%);gap:18px;align-items:start}
@@ -173,7 +174,7 @@ def review_page(slug):
             f'<iframe id="rvframe" src="about:blank" title="Page preview"></iframe></div></div>'
             '<p class="hint">Saving updates this page right away. One sign-off covers the landing page and all its legal pages. If the brand is already live, publish again from the Go-live tab to push the new wording to the live site.</p></section></aside></div>')
     js = r"""<script>(function(){
- var slug='""" + e(slug) + r"""',data=null,mode='flag',q='',dirty={},clear={},busy=false,pg=(location.hash.slice(1)||'index');
+ var slug='""" + e(slug) + r"""',data=null,mode='flag',q='',dirty={},clear={},busy=false,pg=(location.hash.slice(1)||'index'),adding=null;
  var ST=""" + str({k: list(v) for k, v in STATE.items()}).replace("'", '"') + r""";
  var $=function(id){return document.getElementById(id);};
  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -187,7 +188,7 @@ def review_page(slug):
   var h='<div class="'+cls+'" data-id="'+b.id+'"><div class="rvh"><span class="rvk">'+esc(b.kind)+'</span>';
   if(b.edited){h+='<span class="chip2 acc" title="Edited by '+esc(b.by)+' on '+esc(b.ts)+'">Edited by '+esc(b.by)+'</span>';}
   if(fl.length){h+='<span class="chip2 '+(open?'warn':'ok')+'">'+(open?open+' claim'+(open===1?'':'s')+' to check':'Claims cleared')+'</span>';}
-  h+='<span class="grow"></span>';
+  h+='<span class="grow"></span><button class="linkbtn" data-addafter="'+b.id+'" title="Add a new paragraph or heading after this line">+ Add text below</button>';
   if(b.edited||dirty[b.id]!=null){h+='<button class="linkbtn" data-undo="'+b.id+'">'+(dirty[b.id]!=null?'Discard':'Restore original')+'</button>';}
   h+='</div><textarea rows="1" data-t="'+b.id+'" aria-label="'+esc(b.kind)+'">'+esc(val)+'</textarea>';
   if(b.edited||dirty[b.id]!=null){h+='<p class="rvwas"><b>Original</b>'+esc(b.original)+'</p>';}
@@ -195,6 +196,25 @@ def review_page(slug):
    (f.cleared?'<span class="chip2 ok">Cleared</span>':'<label><input type="checkbox" data-c="'+f.id+'"'+(clear[f.id]?' checked':'')+'> OK as written</label>')+'</div>';}).join('')+'</div>';}
   return h+'</div>';
  }
+ function addRow(a){return '<div class="rvrow added" data-add="'+a.id+'"><div class="rvh"><span class="rvk">'+(a.kind==='heading'?'Added heading':'Added text')+'</span><span class="chip2 acc" title="'+esc(a.ts)+'">Added by '+esc(a.by)+'</span><span class="grow"></span>'+
+   '<button class="linkbtn" data-addsave="'+a.id+'">Save</button><button class="linkbtn" data-adddel="'+a.id+'">Remove</button></div><textarea data-addt="'+a.id+'" rows="3" aria-label="Added text">'+esc(a.text)+'</textarea></div>';}
+ function addsAfter(orig){return (data.adds||[]).filter(function(a){return a.after===orig;}).map(addRow).join('');}
+ function addForm(after){return '<div class="rvrow adding"><div class="rvh"><span class="rvk">New text</span><select id="rvaddkind" style="height:30px;margin-left:8px"><option value="paragraph">Paragraph</option><option value="heading">Heading</option></select><span class="grow"></span></div>'+
+   '<textarea id="rvaddtext" rows="5" placeholder="Paste or type the text. A blank line starts a new paragraph."></textarea>'+
+   '<div class="rvh" style="margin-top:8px"><button class="btn primary" type="button" data-addgo="1" data-after="'+esc(after)+'">Add to the page</button><button class="linkbtn" data-addcancel="1">Cancel</button></div></div>';}
+ function addPost(path,body){if(!data.who&&!(($('rvby')||{}).value||'').trim()){toast('Enter your name first, next to Save changes',false);return;}
+  body.slug=slug;body.page=pg;body.by=($('rvby')||{}).value||'';
+  fetch(path,{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});}).then(function(x){
+   if(x.ok&&x.j.blocks){data=x.j;adding=null;tabs();draw();$('rvframe').src=purl()+'?t='+Date.now();toast('Saved. The page is updated',true);}else{toast(x.j.error||'Could not save',false);}
+  }).catch(function(){toast('Could not reach the studio',false);});}
+ document.addEventListener('click',function(ev){var t=ev.target;
+  var a=t.closest('[data-addafter]');if(a){adding=a.getAttribute('data-addafter');draw();setTimeout(function(){var x=$('rvaddtext');if(x)x.focus();},50);return;}
+  if(t.closest('[data-addend]')){adding='__end';draw();setTimeout(function(){var x=$('rvaddtext');if(x)x.focus();},50);return;}
+  if(t.closest('[data-addcancel]')){adding=null;draw();return;}
+  var g=t.closest('[data-addgo]');if(g){addPost('/api/review/add',{after:g.getAttribute('data-after'),text:$('rvaddtext').value,kind:$('rvaddkind').value});return;}
+  var sv=t.closest('[data-addsave]');if(sv){var id=sv.getAttribute('data-addsave');addPost('/api/review/add_change',{id:id,text:document.querySelector('[data-addt="'+id+'"]').value});return;}
+  var dl=t.closest('[data-adddel]');if(dl){if(!confirm('Remove this added text from the page?'))return;addPost('/api/review/add_change',{id:dl.getAttribute('data-adddel'),remove:true});return;}
+ });
  function draw(){
   var bs=data.blocks.filter(function(b){
    if(mode==='flag'&&!(b.flags&&b.flags.length))return false;
@@ -202,9 +222,13 @@ def review_page(slug):
    return !q||(b.text+' '+b.original).toLowerCase().indexOf(q)>=0;});
   var nf=data.blocks.filter(function(b){return b.flags&&b.flags.length;}).length,ne=data.blocks.filter(function(b){return b.edited;}).length;
   var sb=document.querySelectorAll('#rvseg button');sb[0].textContent='Flagged ('+nf+')';sb[1].textContent='Edited ('+ne+')';sb[2].textContent='All text ('+data.blocks.length+')';
-  $('rvlist').innerHTML=bs.length?bs.map(row).join(''):'<div class="empty">'+(mode==='flag'?'No flagged claims on this page.':(mode==='edited'?'No edits yet.':'Nothing matches.'))+'</div>';
+  var shown={};bs.forEach(function(b){shown[b.original]=1;});
+  $('rvlist').innerHTML=bs.length?bs.map(function(b){return row(b)+addsAfter(b.original)+(adding===b.id?addForm(b.original):'');}).join(''):'<div class="empty">'+(mode==='flag'?'No flagged claims on this page.':(mode==='edited'?'No edits yet.':'Nothing matches.'))+'</div>';
   [].forEach.call(document.querySelectorAll('#rvlist textarea'),grow);
-  var x='';
+  var x='',orphan=(data.adds||[]).filter(function(a){return !shown[a.after];});
+  if(orphan.length){x+='<div class="rvsec">Text you added to this page</div><div class="rvlist">'+orphan.map(addRow).join('')+'</div>';}
+  var last=data.blocks.length?data.blocks[data.blocks.length-1].original:'';
+  x+=(adding==='__end'?addForm(last):'<div style="margin:10px 0 14px"><button class="btn" type="button" data-addend="1">+ Add text at the end of this page</button></div>');
   if(data.loose_flags.length){x+='<div class="rvsec">Other flagged claims</div><div class="rvlist">'+data.loose_flags.map(function(f){var ok=f.cleared||clear[f.id];return '<div class="rvrow flag'+(ok?' okd':'')+'"><div class="rvflag'+(ok?' okd':'')+'"><q>'+esc(f.phrase)+'</q><span class="grow">'+esc(f.category)+': '+esc(f.context)+'</span>'+(f.cleared?'<span class="chip2 ok">Cleared</span>':'<label><input type="checkbox" data-c="'+f.id+'"'+(clear[f.id]?' checked':'')+'> OK as written</label>')+'</div></div>';}).join('')+'</div>';}
   if(data.unmatched.length){x+='<div class="rvsec">Edits that no longer match the page</div><p class="hint" style="margin:0 0 8px">The page was regenerated and these lines changed, so the edits could not be applied. Re-apply the wording above if it is still needed.</p><div class="rvlist">'+
    data.unmatched.map(function(u){return '<div class="rvrow"><p class="rvwas" style="margin:0"><b>Was</b>'+esc(u.original)+'</p><p class="rvwas"><b>Edited to</b>'+esc(u.text)+'</p><div class="rvh" style="margin:8px 0 0"><span class="mut" style="font-size:12px">'+esc(u.by||'')+' '+esc(u.ts||'')+'</span><span class="grow"></span><button class="linkbtn" data-forget="'+esc(u.original)+'">Remove</button></div></div>';}).join('')+'</div>';}
