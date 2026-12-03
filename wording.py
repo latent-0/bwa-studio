@@ -197,16 +197,32 @@ def _block_tag(page, s):
     return ""
 
 
+_MULTI = {"p", "li", "dd", "blockquote", "td", "div", "section", "article", "main"}
+_MARK = "@@BWLINE@@"
+
+
+def _render_lines(render, text, tag):
+    """An edit keeps the reviewer's line breaks: a blank line starts a new paragraph (or list item), a single line break stays a line break.
+    Headings, buttons and other one-line elements still get one line."""
+    text = str(text).replace("\r\n", "\n").strip()
+    if "\n" not in text or tag not in _MULTI:
+        return render(re.sub(r"\s*\n\s*", " ", text))
+    paras = [x.strip() for x in re.split(r"\n\s*\n", text) if x.strip()]
+    inner = [html.escape(x, quote=False).replace("\n", "<br>") for x in paras]
+    joiner = f"</{tag}><{tag}>" if tag in ("p", "li", "dd", "blockquote") else "<br><br>"
+    return render(_MARK).replace(_MARK, joiner.join(inner))
+
+
 def apply(page, edits):
     if not edits:
         return page
     out, last = [], 0
-    for st, en, text, _, render in _segments(page):
+    for st, en, text, tag, render in _segments(page):
         new = edits.get(text)
         if new is None or st < last:
             continue
         out.append(page[last:st])
-        out.append(render(new["text"] if isinstance(new, dict) else new))
+        out.append(_render_lines(render, new["text"] if isinstance(new, dict) else new, tag))
         last = en
     out.append(page[last:])
     return "".join(out)

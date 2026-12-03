@@ -154,7 +154,8 @@ class H(BaseHTTPRequestHandler):
             return ""
 
     def do_GET(self):
-        persist.pull()
+        # page previews always check for the latest saved version (another instance may have just rebuilt the page)
+        persist.pull(force=self.path.startswith(("/p/", "/api/review/")))
         try:
             self._get()
         finally:
