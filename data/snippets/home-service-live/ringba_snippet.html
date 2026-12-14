@@ -1,1 +1,176 @@
-<script src="//b-js.ringba.com/CAfb2acc541eb343a4b13091fd9b377dd1" async></script>
+<!-- Tracking, copied from the client's homeservice.live page (GoHighLevel, 14 Dec 2026): AWIN mastertag, AWIN ids (awc, order_ref, awc_check, awin_publisher_id) and Everflow ids handed to Ringba as tags, then the Ringba campaign. awc_check decides which Ringba conversion pixel fires, so keep it. -->
+<script src="https://www.dwin1.com/124074.js" defer></script>
+<script>window._rgba_tags = window._rgba_tags || [];</script>
+<script>
+(function(){
+  console.log('=== Homepage - Tracking Parameter Capture ===');
+  const params = new URLSearchParams(window.location.search);
+  
+  // ----- Detect AWIN vs non-AWIN traffic -----
+  const awcFromURL = params.get('awc') || params.get('awc_check');
+  const isAWINClick = awcFromURL !== null && awcFromURL !== '' && awcFromURL !== 'null';
+  
+  // Clear old AWIN data if NOT an AWIN click
+  if (!isAWINClick) {
+    sessionStorage.removeItem('awc');
+    sessionStorage.removeItem('awin_order_ref');
+    sessionStorage.removeItem('awc_check');
+    sessionStorage.removeItem('awin_publisher_id');
+    console.log('⚠️ Not an AWIN click - cleared old AWIN data');
+  }
+  
+  // ----- Capture AWIN params (ONLY if AWIN click) -----
+  let awc = '';
+  let orderRef = '';
+  let awcCheck = '';
+  let awinPublisherId = '';
+  
+  if (isAWINClick) {
+    awc = awcFromURL || sessionStorage.getItem('awc') || '';
+    orderRef = params.get('order_ref') || sessionStorage.getItem('awin_order_ref') || '';
+    awcCheck = params.get('awc_check') || sessionStorage.getItem('awc_check') || awc;
+    awinPublisherId = params.get('awin_publisher_id') || sessionStorage.getItem('awin_publisher_id') || '';
+
+    // Generate order_ref if AWIN click and missing
+    if (awc && !orderRef) {
+      orderRef = 'BWA_' + Date.now() + '_' + Math.random().toString(36).substr(2,9);
+      console.log('✅ Generated order_ref:', orderRef);
+    }
+  }
+  
+  // ----- Capture EverFlow params (ALWAYS) -----
+  const everflowTransactionId = params.get('everflow_transaction_id') || params.get('transaction_id') || sessionStorage.getItem('everflow_transaction_id') || '';
+  const everflowSourceId = params.get('everflow_source_id') || params.get('source_id') || sessionStorage.getItem('everflow_source_id') || '';
+  const everflowSub1 = params.get('everflow_sub1') || params.get('sub1') || sessionStorage.getItem('everflow_sub1') || '';
+  
+  // ----- Store values -----
+  if (isAWINClick && awc) { 
+    sessionStorage.setItem('awc', awc); // sessionStorage only - no localStorage
+    console.log('✅ AWIN awc stored:', awc); 
+  }
+  if (isAWINClick && orderRef) { 
+    sessionStorage.setItem('awin_order_ref', orderRef); 
+    console.log('✅ AWIN order_ref stored:', orderRef); 
+  }
+  if (isAWINClick && awcCheck) { 
+    sessionStorage.setItem('awc_check', awcCheck); 
+    console.log('✅ AWC check stored:', awcCheck); 
+  }
+  if (isAWINClick && awinPublisherId) {
+    sessionStorage.setItem('awin_publisher_id', awinPublisherId);
+    console.log('✅ AWIN publisher_id stored:', awinPublisherId);
+  }
+  if (everflowTransactionId) { 
+    sessionStorage.setItem('everflow_transaction_id', everflowTransactionId); 
+    localStorage.setItem('everflow_transaction_id', everflowTransactionId); 
+    console.log('✅ EverFlow transaction_id stored:', everflowTransactionId); 
+  }
+  if (everflowSourceId) { 
+    sessionStorage.setItem('everflow_source_id', everflowSourceId); 
+    console.log('✅ EverFlow source_id stored:', everflowSourceId); 
+  }
+  if (everflowSub1) { 
+    sessionStorage.setItem('everflow_sub1', everflowSub1); 
+    console.log('✅ EverFlow sub1 stored:', everflowSub1); 
+  }
+  
+  // ----- Push tags to Ringba (CONDITIONALLY) -----
+  if (isAWINClick && awc) {
+    window._rgba_tags.push({awc: awc});
+    console.log('✅ Pushed awc tag:', awc);
+  }
+  if (isAWINClick && orderRef) {
+    window._rgba_tags.push({order_ref: orderRef});
+    console.log('✅ Pushed order_ref tag:', orderRef);
+  }
+  if (isAWINClick && awcCheck) {
+    window._rgba_tags.push({awc_check: awcCheck});
+    console.log('✅ Pushed awc_check tag:', awcCheck);
+  }
+  if (isAWINClick && awinPublisherId) {
+    window._rgba_tags.push({awin_publisher_id: awinPublisherId});
+    console.log('✅ Pushed awin_publisher_id tag:', awinPublisherId);
+  }
+  if (everflowTransactionId) {
+    window._rgba_tags.push({everflow_transaction_id: everflowTransactionId});
+    console.log('✅ Pushed everflow_transaction_id tag:', everflowTransactionId);
+  }
+  if (everflowSourceId) {
+    window._rgba_tags.push({everflow_source_id: everflowSourceId});
+    console.log('✅ Pushed everflow_source_id tag:', everflowSourceId);
+  }
+  if (everflowSub1) {
+    window._rgba_tags.push({everflow_sub1: everflowSub1});
+    console.log('✅ Pushed everflow_sub1 tag:', everflowSub1);
+  }
+  
+  console.log('✅ All tags pushed to Ringba:', window._rgba_tags);
+  console.log('Is AWIN click:', isAWINClick);
+  
+  // ----- Load Ringba script AFTER tags are ready -----
+  const ringbaScript = document.createElement('script');
+  ringbaScript.src = '//b-js.ringba.com/CAfb2acc541eb343a4b13091fd9b377dd1'; 
+  ringbaScript.onload = function() {
+    console.log('✅ Ringba script loaded');
+  };
+  document.head.appendChild(ringbaScript);
+  
+  // ----- Append parameters to ALL category links -----
+  function appendTrackingToLinks() {
+    const trackingParams = new URLSearchParams();
+    
+    if (isAWINClick) {
+      if (awc) trackingParams.set('awc', awc);
+      if (orderRef) trackingParams.set('order_ref', orderRef);
+      if (awcCheck) trackingParams.set('awc_check', awcCheck);
+      if (awinPublisherId) trackingParams.set('awin_publisher_id', awinPublisherId);
+    }
+    
+    if (everflowTransactionId) trackingParams.set('everflow_transaction_id', everflowTransactionId);
+    if (everflowSourceId) trackingParams.set('everflow_source_id', everflowSourceId);
+    if (everflowSub1) trackingParams.set('everflow_sub1', everflowSub1);
+    
+    const trackingString = trackingParams.toString();
+    
+    if (!trackingString) {
+      console.log('⚠️ No tracking parameters to append');
+      return;
+    }
+    
+    // UNIVERSAL SELECTOR: Matches ANY homeservice.live subdomain
+    const categoryLinks = document.querySelectorAll('a[href*=".homeservice.live"]');
+    
+    let updatedCount = 0;
+    categoryLinks.forEach(link => {
+      const originalHref = link.getAttribute('href');
+      
+      // Skip homepage itself
+      if (originalHref.includes('homeservice.live/home')) return;
+      
+      // Skip if already has tracking
+      if (originalHref.includes('everflow_transaction_id=') || originalHref.includes('awc=')) return;
+      
+      // Merge tracking into existing URL params without wiping them
+      const urlObj = new URL(originalHref);
+      trackingParams.forEach((v, k) => urlObj.searchParams.set(k, v));
+      link.setAttribute('href', urlObj.toString());
+      
+      console.log('✅ Tracking added:', urlObj.hostname);
+      updatedCount++;
+    });
+    
+    console.log(`✅ Updated ${updatedCount} category links with tracking`);
+    if (isAWINClick) {
+      console.log('   ↳ AWIN params included: awc, order_ref, awc_check, awin_publisher_id');
+    } else {
+      console.log('   ↳ EverFlow params only (no AWIN)');
+    }
+  }
+  
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', appendTrackingToLinks);
+  } else {
+    appendTrackingToLinks();
+  }
+})();
+</script>
