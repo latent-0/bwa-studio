@@ -190,6 +190,7 @@ class H(BaseHTTPRequestHandler):
                 if not (secret and self.headers.get("Authorization", "") == "Bearer " + secret) and not auth.local.email:
                     return self.json({"ok": False, "error": "Not allowed."}, 401)
                 t0 = time.time()
+                copied = persist.safe(persist.copy_from_old)  # waits for the first database's quota to reset, then copies once
                 res = integrations.refresh(None, rebuild=True)
                 try:
                     import lot
@@ -201,7 +202,11 @@ class H(BaseHTTPRequestHandler):
                     traffic.daily(fresh=True)
                 except Exception:
                     pass
-                return self.json({"ok": True, "brands": len(res), "seconds": round(time.time() - t0, 1)})
+                return self.json({"ok": True, "brands": len(res), "copied_from_old": copied, "seconds": round(time.time() - t0, 1)})
+            if path == "/api/admin/copy-old":  # signed-in only: run the catch-up copy now instead of waiting for the daily job
+                res = persist.safe(persist.copy_from_old) or {"ok": False, "reason": "copy failed, see the logs"}
+                persist.safe(persist.pull, force=True)
+                return self.json(res)
             if path == "/favicon.ico":
                 self.send_response(204)
                 self.end_headers()
