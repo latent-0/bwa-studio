@@ -52,6 +52,15 @@ def _mark_local():
         _s["stat"][_rel(p)] = (st.st_size, st.st_mtime_ns)
 
 
+def safe(fn, *a, **k):
+    """Run pull or push, but never let a database outage take the studio down: the request is served from the files on disk."""
+    try:
+        return fn(*a, **k)
+    except Exception as ex:
+        print(f"persist.{getattr(fn, '__name__', 'sync')} skipped: {type(ex).__name__}: {str(ex)[:200]}")
+        return None
+
+
 def pull(force=False):
     if not enabled():
         return

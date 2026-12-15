@@ -12,7 +12,8 @@ import paths
 
 ROOT = paths.ROOT
 DB = ROOT / "data" / "studio.db"
-DSN = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL") or ""
+# NEON2_DATABASE_URL is the second Neon database (the first hit its free quota on 15 Dec 2026); the old variables stay as the fallback.
+DSN = os.environ.get("NEON2_DATABASE_URL") or os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL") or ""
 USE_PG = DSN.startswith("postgres")
 _lock = threading.RLock()
 

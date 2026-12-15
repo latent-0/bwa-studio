@@ -60,7 +60,8 @@ class H(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
+        if "Cache-Control" not in (headers or {}):
+            self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         for k, v in (headers or {}).items():
             self.send_header(k, v)
@@ -154,19 +155,24 @@ class H(BaseHTTPRequestHandler):
             return ""
 
     def do_GET(self):
-        # page previews always check for the latest saved version (another instance may have just rebuilt the page)
-        persist.pull(force=self.path.startswith(("/p/", "/api/review/")))
+        # The brand sites load /look/<slug>.js on every visit: those requests read only the deployed files and never touch the
+        # database, so landing-page traffic cannot use up the database quota (it did on 15 Dec 2026).
+        public = self.path.startswith("/look/")
+        if not public:
+            # page previews always check for the latest saved version (another instance may have just rebuilt the page)
+            persist.safe(persist.pull, force=self.path.startswith(("/p/", "/api/review/")))
         try:
             self._get()
         finally:
-            persist.push()
+            if not public:
+                persist.safe(persist.push)
 
     def do_POST(self):
-        persist.pull()
+        persist.safe(persist.pull)
         try:
             self._post()
         finally:
-            persist.push()
+            persist.safe(persist.push)
 
     def _get(self):
         path = unquote(urlparse(self.path).path)
@@ -250,7 +256,8 @@ class H(BaseHTTPRequestHandler):
             if parts and parts[0] == "look" and len(parts) in (2, 3):
                 import brandlook
                 slug = parts[1][:-3] if parts[1].endswith(".js") else parts[1]
-                cors = {"Access-Control-Allow-Origin": "*"}
+                # cached at Vercel's edge for 5 minutes, so most landing-page visits never reach this function
+                cors = {"Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=86400"}
                 if len(parts) == 2 and parts[1].endswith(".js"):
                     host = self.headers.get("Host", "")
                     scheme = "http" if host.startswith(("localhost", "127.0.0.1")) else "https"
