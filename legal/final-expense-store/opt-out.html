@@ -1,0 +1,50 @@
+<p class="upd">Last updated December 15, 2026</p>
+<p>You can tell Final Expense Store not to sell your personal information or share it for cross-context behavioral advertising. You do not need to create an account, call an insurance agent or give us a phone number to opt out for this browser.</p>
+<div class="bw-optout" style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px">
+<button type="button" id="bwo-out" style="min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:var(--a);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer">Opt out of sale or sharing</button>
+<button type="button" id="bwo-check" style="min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font:600 15px Inter,sans-serif;cursor:pointer">Check my privacy choices</button>
+<a href="mailto:privacy@finalexpense.store?subject=Privacy%20request" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;color:inherit;text-decoration:none;font:600 15px Inter,sans-serif">Submit a privacy request</a>
+</div>
+<p id="bwo-msg" role="status" aria-live="polite" style="font-size:15px;min-height:1em"></p>
+<script>
+(function(){
+  var K="bw_consent",msg=document.getElementById("bwo-msg"),gpc=navigator.globalPrivacyControl===true;
+  function read(){try{return JSON.parse(localStorage.getItem(K)||"null")}catch(e){return null}}
+  function show(){var c=read();
+    if(gpc){msg.textContent="We received your Global Privacy Control signal and applied your opt-out.";return}
+    msg.textContent=(c&&c.optout)?"Your opt-out is active for this browser.":"You have not opted out in this browser."}
+  document.getElementById("bwo-out").addEventListener("click",function(){
+    var c=read()||{essential:true};c.marketing=false;c.optout=true;c.ts=new Date().toISOString();c.v=1;
+    try{localStorage.setItem(K,JSON.stringify(c));if(!(read()||{}).optout)throw 0;window.bwConsent=c;try{window.dispatchEvent(new CustomEvent("bw:consent",{detail:c}))}catch(e){}msg.textContent="Your opt-out is active for this browser."}
+    catch(e){msg.textContent="We could not save your choice. Please try again or email privacy@finalexpense.store."}});
+  document.getElementById("bwo-check").addEventListener("click",show);
+  if(gpc)show();
+})();
+</script>
+<h2>1. Who can use this page</h2>
+<p>California residents and residents of other states with applicable privacy rights may use this page. A sale can include exchanging information for money or other valuable consideration. Sharing under California law means disclosing personal information for advertising based on activity across unrelated businesses, websites or apps.</p>
+<h2>2. When a sale or sharing may occur</h2>
+<p>Some advertising or referral arrangements may involve a sale or sharing, depending on what is sent and how the recipient uses it. See <a href="privacy.html">Notice at Collection</a> in our Privacy Policy for the categories, recipients and purposes that apply. We do not knowingly sell or share information about anyone under 16.</p>
+<h2>3. How to opt out</h2>
+<p>Select “Opt out of sale or sharing” above. To check the result, select “Check my privacy choices.” You may also select “Submit a privacy request” or email <a href="mailto:privacy@finalexpense.store">privacy@finalexpense.store</a>. We use request details only to handle and document your choice.</p>
+<p>You can also enable Global Privacy Control in a supporting browser. We process recognized signals for that browser or device, any linked profile and, when known, you. If you use other browsers or devices, enable the signal there too. Contact us if you want help matching your choice to additional records.</p>
+<h2>4. Sensitive personal information</h2>
+<p>Sensitive information can include precise location, account credentials or certain health information. Where the right to limit applies, email <a href="mailto:privacy@finalexpense.store">privacy@finalexpense.store</a>. This choice is separate from a sale or sharing opt-out.</p>
+<h2>5. Authorized agents</h2>
+<p>You may authorize another person to act on your behalf. We may ask your agent to show signed permission or other legally recognized authority. We do not require a verified consumer request for an opt-out or a request to limit.</p>
+<h2>6. Response time and confirmation</h2>
+<p>We apply an opt-out or applicable limit request as soon as feasible and no later than 15 business days after receipt. We ask only for the information necessary to carry out your choice. We can honor a browser choice without knowing your name.</p>
+<p>If we sold or shared your information between receiving and processing your opt-out, we direct the affected parties to honor and pass on the request as required. You can check the status of your choice on this page. If we cannot complete your request, we will explain why and how to get help.</p>
+<h2>7. Cookies and advertising choices</h2>
+<p>You can manage cookies through your browser. Blocking or deleting cookies does not by itself submit a sale or sharing opt-out. If you clear browser data, visit this page again to check your stored choice. A recognized opt-out signal can continue to communicate your choice when enabled.</p>
+<h2>8. What changes after you opt out</h2>
+<p>Your choice applies going forward. You may still see advertising and use the site to call or follow a link. We may continue to use information to provide services you request, maintain security, comply with law and document your preference.</p>
+<p>If you want to report an unwanted contact, email <a href="mailto:privacy@finalexpense.store">privacy@finalexpense.store</a>. A privacy request does not ask us to call you about insurance.</p>
+<h2>9. Equal treatment</h2>
+<p>We will not deny you services, charge you a different price or provide a different quality of service because you exercised a privacy right, except where applicable law expressly permits a difference.</p>
+<h2>10. Accessibility</h2>
+<p>For a different format or help using the controls, contact <a href="mailto:privacy@finalexpense.store">privacy@finalexpense.store</a>.</p>
+<h2>11. Changes to this notice</h2>
+<p>We will post material changes at least 30 days before they take effect and revise the date above.</p>
+<h2>12. Privacy contact</h2>
+<p>Write to Privacy Team, Blue Wing Ads, LLC, 2637 E Atlantic Blvd #12566, Pompano Beach, FL 33062. You can also email <a href="mailto:privacy@finalexpense.store">privacy@finalexpense.store</a>.</p>

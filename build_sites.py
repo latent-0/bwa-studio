@@ -79,6 +79,10 @@ def build(slug, variant, video=None):
     extra = monetise.write_pages(brand, dest)
     if extra:
         print(f"  {slug}-{variant}: monetisation pages {', '.join(extra)}")
+    import brand_home  # per-brand homepage and legal rewrites (e.g. Ryan's Final Expense Store redlines)
+    patched = brand_home.apply_to_folder(slug, dest)
+    if patched:
+        print(f"  {slug}-{variant}: brand rewrites applied to {', '.join(patched)}")
     for f in os.listdir(dest):
         if f.endswith(".html"):
             fp = os.path.join(dest, f)
