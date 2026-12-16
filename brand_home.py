@@ -1,7 +1,7 @@
 """Per-brand homepage rewrites that the shared page template can't express.
 
-core.brand_extras runs patch(slug, page) on every built page, so a rebuild keeps the changes. apply_to_folder() runs the same patch on an
-already-built folder in ../sites-deploy, so a live site can be updated without regenerating its copy.
+build_sites.build runs apply_to_folder() on every folder it builds, so a rebuild keeps the changes. Run it by hand on an already-built
+folder in ../sites-deploy to update a live site without regenerating its copy: python brand_home.py <slug> <folder>.
 
 final-expense-store: Ryan's redlines of 15 Dec 2026 (FinalExpense_Store_Website_Redlines_2026-12-15__RD.docx). The lead form is removed, so the
 page offers inbound calls and the separate online click-out tool only."""
@@ -126,13 +126,14 @@ def _final_expense_store(html):
                   lambda mm: (mm.group(1) + '<p style="margin:0 0 4px;font:600 19px Inter,system-ui,sans-serif">Prefer to explore online?</p>'
                               + f'<p{mm.group(2)}>You can view final expense insurance options online. Selecting an offer may take you to a partner&rsquo;s website, where its privacy policy and terms apply.</p>'
                               + f'<a href="quote"{mm.group(3)}>Explore online options</a>'), html, count=1, flags=re.S)
-    html = html.replace('</a></section><footer>', f'</a><p style="margin:14px 0 0;font:400 13.5px Inter,system-ui,sans-serif;opacity:.75">{FEE}</p></section><footer>', 1)
+    html = html.replace('</a></section><footer>', f'</a><p style="margin:14px 0 0;font:400 13.5px Inter,system-ui,sans-serif;opacity:.75">{FEE} '
+                        '<a href="privacy.html#notice-at-collection">Notice at Collection</a></p></section><footer>', 1)
     return html
 
 
-FOOTER_LINKS = [("privacy.html", "Privacy Policy"), ("terms.html", "Terms &amp; Conditions"), ("ccpa.html", "California Privacy Notice"),
+FOOTER_LINKS = [("privacy.html", "Privacy Policy"), ("terms.html", "Terms &amp; Conditions"), ("ccpa.html", "California Privacy Rights"),
                 ("opt-out.html", "Do Not Sell or Share My Personal Information"), ("aup.html", "Acceptable Use Policy"),
-                ("cookies.html", "Cookie Policy"), ("partners.html", "Marketing Partners")]
+                ("cookies.html", "Cookie Policy"), ("partners.html", "Marketing Partners"), ("privacy.html#notice-at-collection", "Notice at Collection")]
 FOOTER_TEXT = ("<p>&copy; 2026 Blue Wing Ads, LLC. All rights reserved.</p>"
                "<p>Final Expense Store is a marketing site operated by Blue Wing Ads, LLC. We connect visitors with licensed insurance agents and provide links "
                "to partner websites. We do not issue insurance policies. Coverage, premiums and availability vary by insurer, location and eligibility.</p>")
@@ -151,6 +152,8 @@ def patch(slug, page):
     if slug == "final-expense-store":
         if 'class="hero"' in page and 'id="bw-quote-band"' in page:
             page = _final_expense_store(page)
+            if f"{FEE}</p></section><footer>" in page:  # pages patched before the Notice at Collection link existed
+                page = page.replace(f"{FEE}</p></section><footer>", f'{FEE} <a href="privacy.html#notice-at-collection">Notice at Collection</a></p></section><footer>', 1)
         if "<footer>" in page:
             page = _fes_footer(page)
     return page
