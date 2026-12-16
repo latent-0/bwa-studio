@@ -165,7 +165,7 @@ def _legal_page(slug, key, h):
     title = (core.legal_settings(slug).get("titles") or {}).get(key)
     if title:
         h = re.sub(r"<title>[^|<]*\|", f"<title>{title} |", h, count=1)
-    m = re.search(r'(<a class="back"[^>]*>.*?</a>).*?(</div></body>)', h, flags=re.S)
+    m = re.search(r'(<a class="back"[^>]*>.*?</a>).*?(</div>\s*(?:<div id="bw-consent"|</body>))', h, flags=re.S)  # the cookie banner may already follow the page
     if not m:
         raise ValueError(f"brand_home: legal page layout not found: {key}")
     h1 = title or re.search(r"<h1>(.*?)</h1>", h, flags=re.S).group(1)
