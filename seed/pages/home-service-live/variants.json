@@ -1,0 +1,128 @@
+[
+  {
+    "id": "home-service-live-v01",
+    "opener": "O1",
+    "cta": "C1",
+    "parts": [
+      "Attention Homeowners: Did you know most roofs are replaced too late, and one bad storm can turn into a twenty thousand dollar problem?",
+      "A new roof protects everything inside your home and adds more to your home\u2019s value than it costs.",
+      "At Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.",
+      "Click below and let\u2019s get your project started today."
+    ],
+    "script": "Attention Homeowners: Did you know most roofs are replaced too late, and one bad storm can turn into a twenty thousand dollar problem?\nA new roof protects everything inside your home and adds more to your home\u2019s value than it costs.\nAt Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.\nClick below and let\u2019s get your project started today.",
+    "words": 82,
+    "est_seconds": 33
+  },
+  {
+    "id": "home-service-live-v02",
+    "opener": "O1",
+    "cta": "C2",
+    "parts": [
+      "Attention Homeowners: Did you know most roofs are replaced too late, and one bad storm can turn into a twenty thousand dollar problem?",
+      "A new roof protects everything inside your home and adds more to your home\u2019s value than it costs.",
+      "At Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.",
+      "Our contractors are ready to compete for your business so why not get your quotes, right now."
+    ],
+    "script": "Attention Homeowners: Did you know most roofs are replaced too late, and one bad storm can turn into a twenty thousand dollar problem?\nA new roof protects everything inside your home and adds more to your home\u2019s value than it costs.\nAt Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.\nOur contractors are ready to compete for your business so why not get your quotes, right now.",
+    "words": 90,
+    "est_seconds": 36
+  },
+  {
+    "id": "home-service-live-v03",
+    "opener": "O1",
+    "cta": "C3",
+    "parts": [
+      "Attention Homeowners: Did you know most roofs are replaced too late, and one bad storm can turn into a twenty thousand dollar problem?",
+      "A new roof protects everything inside your home and adds more to your home\u2019s value than it costs.",
+      "At Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.",
+      "Click the link, connect with us, and find out how affordable it really is to get the job done right, right now."
+    ],
+    "script": "Attention Homeowners: Did you know most roofs are replaced too late, and one bad storm can turn into a twenty thousand dollar problem?\nA new roof protects everything inside your home and adds more to your home\u2019s value than it costs.\nAt Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.\nClick the link, connect with us, and find out how affordable it really is to get the job done right, right now.",
+    "words": 95,
+    "est_seconds": 38
+  },
+  {
+    "id": "home-service-live-v04",
+    "opener": "O2",
+    "cta": "C1",
+    "parts": [
+      "Is your AC making weird noises or blowing hot air?",
+      "Want to save on electricity? An updated, energy-efficient air conditioner can save you money every month.",
+      "At Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.",
+      "Click below and let\u2019s get your project started today."
+    ],
+    "script": "Is your AC making weird noises or blowing hot air?\nWant to save on electricity? An updated, energy-efficient air conditioner can save you money every month.\nAt Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.\nClick below and let\u2019s get your project started today.",
+    "words": 67,
+    "est_seconds": 27
+  },
+  {
+    "id": "home-service-live-v05",
+    "opener": "O2",
+    "cta": "C2",
+    "parts": [
+      "Is your AC making weird noises or blowing hot air?",
+      "Want to save on electricity? An updated, energy-efficient air conditioner can save you money every month.",
+      "At Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.",
+      "Our contractors are ready to compete for your business so why not get your quotes, right now."
+    ],
+    "script": "Is your AC making weird noises or blowing hot air?\nWant to save on electricity? An updated, energy-efficient air conditioner can save you money every month.\nAt Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.\nOur contractors are ready to compete for your business so why not get your quotes, right now.",
+    "words": 75,
+    "est_seconds": 30
+  },
+  {
+    "id": "home-service-live-v06",
+    "opener": "O2",
+    "cta": "C3",
+    "parts": [
+      "Is your AC making weird noises or blowing hot air?",
+      "Want to save on electricity? An updated, energy-efficient air conditioner can save you money every month.",
+      "At Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.",
+      "Click the link, connect with us, and find out how affordable it really is to get the job done right, right now."
+    ],
+    "script": "Is your AC making weird noises or blowing hot air?\nWant to save on electricity? An updated, energy-efficient air conditioner can save you money every month.\nAt Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.\nClick the link, connect with us, and find out how affordable it really is to get the job done right, right now.",
+    "words": 80,
+    "est_seconds": 32
+  },
+  {
+    "id": "home-service-live-v07",
+    "opener": "O3",
+    "cta": "C1",
+    "parts": [
+      "Attention Homeowners: Are your old windows letting cold air in and your hard-earned money out every single month?",
+      "New energy-efficient windows can significantly cut your energy bills and they completely modernize the look of your home at the same time.",
+      "At Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.",
+      "Click below and let\u2019s get your project started today."
+    ],
+    "script": "Attention Homeowners: Are your old windows letting cold air in and your hard-earned money out every single month?\nNew energy-efficient windows can significantly cut your energy bills and they completely modernize the look of your home at the same time.\nAt Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.\nClick below and let\u2019s get your project started today.",
+    "words": 81,
+    "est_seconds": 32
+  },
+  {
+    "id": "home-service-live-v08",
+    "opener": "O3",
+    "cta": "C2",
+    "parts": [
+      "Attention Homeowners: Are your old windows letting cold air in and your hard-earned money out every single month?",
+      "New energy-efficient windows can significantly cut your energy bills and they completely modernize the look of your home at the same time.",
+      "At Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.",
+      "Our contractors are ready to compete for your business so why not get your quotes, right now."
+    ],
+    "script": "Attention Homeowners: Are your old windows letting cold air in and your hard-earned money out every single month?\nNew energy-efficient windows can significantly cut your energy bills and they completely modernize the look of your home at the same time.\nAt Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.\nOur contractors are ready to compete for your business so why not get your quotes, right now.",
+    "words": 89,
+    "est_seconds": 36
+  },
+  {
+    "id": "home-service-live-v09",
+    "opener": "O3",
+    "cta": "C3",
+    "parts": [
+      "Attention Homeowners: Are your old windows letting cold air in and your hard-earned money out every single month?",
+      "New energy-efficient windows can significantly cut your energy bills and they completely modernize the look of your home at the same time.",
+      "At Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.",
+      "Click the link, connect with us, and find out how affordable it really is to get the job done right, right now."
+    ],
+    "script": "Attention Homeowners: Are your old windows letting cold air in and your hard-earned money out every single month?\nNew energy-efficient windows can significantly cut your energy bills and they completely modernize the look of your home at the same time.\nAt Home Service Live, we help homeowners compare quotes for important projects and repairs. From bathrooms and kitchens to roofing, HVAC, and more, we make it easy to review all your options.\nClick the link, connect with us, and find out how affordable it really is to get the job done right, right now.",
+    "words": 94,
+    "est_seconds": 38
+  }
+]

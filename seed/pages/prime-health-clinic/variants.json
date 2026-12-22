@@ -1,0 +1,128 @@
+[
+  {
+    "id": "prime-health-clinic-v01",
+    "opener": "O1",
+    "cta": "C1",
+    "parts": [
+      "Did you know your neighbor might be paying half what you pay for the exact same car insurance?",
+      "You may be throwing away money every month that could stay in your pocket instead of going to your auto insurance company.",
+      "At Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.",
+      "Go over your options right now with a real person and stop worrying about living without health insurance."
+    ],
+    "script": "Did you know your neighbor might be paying half what you pay for the exact same car insurance?\nYou may be throwing away money every month that could stay in your pocket instead of going to your auto insurance company.\nAt Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.\nGo over your options right now with a real person and stop worrying about living without health insurance.",
+    "words": 89,
+    "est_seconds": 36
+  },
+  {
+    "id": "prime-health-clinic-v02",
+    "opener": "O1",
+    "cta": "C2",
+    "parts": [
+      "Did you know your neighbor might be paying half what you pay for the exact same car insurance?",
+      "You may be throwing away money every month that could stay in your pocket instead of going to your auto insurance company.",
+      "At Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.",
+      "Get protected today. It only takes a few minutes and the peace of mind lasts forever."
+    ],
+    "script": "Did you know your neighbor might be paying half what you pay for the exact same car insurance?\nYou may be throwing away money every month that could stay in your pocket instead of going to your auto insurance company.\nAt Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.\nGet protected today. It only takes a few minutes and the peace of mind lasts forever.",
+    "words": 87,
+    "est_seconds": 35
+  },
+  {
+    "id": "prime-health-clinic-v03",
+    "opener": "O1",
+    "cta": "C3",
+    "parts": [
+      "Did you know your neighbor might be paying half what you pay for the exact same car insurance?",
+      "You may be throwing away money every month that could stay in your pocket instead of going to your auto insurance company.",
+      "At Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.",
+      "Take care of your family. Click below to see how easy and inexpensive it is."
+    ],
+    "script": "Did you know your neighbor might be paying half what you pay for the exact same car insurance?\nYou may be throwing away money every month that could stay in your pocket instead of going to your auto insurance company.\nAt Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.\nTake care of your family. Click below to see how easy and inexpensive it is.",
+    "words": 86,
+    "est_seconds": 34
+  },
+  {
+    "id": "prime-health-clinic-v04",
+    "opener": "O2",
+    "cta": "C1",
+    "parts": [
+      "Home insurance rates are skyrocketing, but if you shop around, you can actually lower your bill.",
+      "Why pay more for the same home insurance? That money could stay in your pocket.",
+      "At Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.",
+      "Go over your options right now with a real person and stop worrying about living without health insurance."
+    ],
+    "script": "Home insurance rates are skyrocketing, but if you shop around, you can actually lower your bill.\nWhy pay more for the same home insurance? That money could stay in your pocket.\nAt Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.\nGo over your options right now with a real person and stop worrying about living without health insurance.",
+    "words": 80,
+    "est_seconds": 32
+  },
+  {
+    "id": "prime-health-clinic-v05",
+    "opener": "O2",
+    "cta": "C2",
+    "parts": [
+      "Home insurance rates are skyrocketing, but if you shop around, you can actually lower your bill.",
+      "Why pay more for the same home insurance? That money could stay in your pocket.",
+      "At Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.",
+      "Get protected today. It only takes a few minutes and the peace of mind lasts forever."
+    ],
+    "script": "Home insurance rates are skyrocketing, but if you shop around, you can actually lower your bill.\nWhy pay more for the same home insurance? That money could stay in your pocket.\nAt Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.\nGet protected today. It only takes a few minutes and the peace of mind lasts forever.",
+    "words": 78,
+    "est_seconds": 31
+  },
+  {
+    "id": "prime-health-clinic-v06",
+    "opener": "O2",
+    "cta": "C3",
+    "parts": [
+      "Home insurance rates are skyrocketing, but if you shop around, you can actually lower your bill.",
+      "Why pay more for the same home insurance? That money could stay in your pocket.",
+      "At Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.",
+      "Take care of your family. Click below to see how easy and inexpensive it is."
+    ],
+    "script": "Home insurance rates are skyrocketing, but if you shop around, you can actually lower your bill.\nWhy pay more for the same home insurance? That money could stay in your pocket.\nAt Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.\nTake care of your family. Click below to see how easy and inexpensive it is.",
+    "words": 77,
+    "est_seconds": 31
+  },
+  {
+    "id": "prime-health-clinic-v07",
+    "opener": "O3",
+    "cta": "C1",
+    "parts": [
+      "Real talk: If you died tomorrow, would your family be able to keep the house?",
+      "You can protect your kids with life insurance for less than it cost to take them out dinner.",
+      "At Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.",
+      "Go over your options right now with a real person and stop worrying about living without health insurance."
+    ],
+    "script": "Real talk: If you died tomorrow, would your family be able to keep the house?\nYou can protect your kids with life insurance for less than it cost to take them out dinner.\nAt Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.\nGo over your options right now with a real person and stop worrying about living without health insurance.",
+    "words": 82,
+    "est_seconds": 33
+  },
+  {
+    "id": "prime-health-clinic-v08",
+    "opener": "O3",
+    "cta": "C2",
+    "parts": [
+      "Real talk: If you died tomorrow, would your family be able to keep the house?",
+      "You can protect your kids with life insurance for less than it cost to take them out dinner.",
+      "At Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.",
+      "Get protected today. It only takes a few minutes and the peace of mind lasts forever."
+    ],
+    "script": "Real talk: If you died tomorrow, would your family be able to keep the house?\nYou can protect your kids with life insurance for less than it cost to take them out dinner.\nAt Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.\nGet protected today. It only takes a few minutes and the peace of mind lasts forever.",
+    "words": 80,
+    "est_seconds": 32
+  },
+  {
+    "id": "prime-health-clinic-v09",
+    "opener": "O3",
+    "cta": "C3",
+    "parts": [
+      "Real talk: If you died tomorrow, would your family be able to keep the house?",
+      "You can protect your kids with life insurance for less than it cost to take them out dinner.",
+      "At Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.",
+      "Take care of your family. Click below to see how easy and inexpensive it is."
+    ],
+    "script": "Real talk: If you died tomorrow, would your family be able to keep the house?\nYou can protect your kids with life insurance for less than it cost to take them out dinner.\nAt Prime Health Clinic, we help people review health coverage and Affordable Care Act options. If you need health insurance, we can help you find the plan that's right for you.\nTake care of your family. Click below to see how easy and inexpensive it is.",
+    "words": 79,
+    "est_seconds": 32
+  }
+]

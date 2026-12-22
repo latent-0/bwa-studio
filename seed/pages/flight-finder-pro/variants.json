@@ -1,0 +1,128 @@
+[
+  {
+    "id": "flight-finder-pro-v01",
+    "opener": "O1",
+    "cta": "C1",
+    "parts": [
+      "Travelling? Did you know most people pay way more than they need to for flights, simply because they don\u2019t know where to look?",
+      "That trip you\u2019ve been putting off because flights seem too expensive might cost half as much if you just know where to look.",
+      "At Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.",
+      "Click below to see today\u2019s best flight deals for your destination. It\u2019s quick, easy, and could save you a ton of money on your next flight."
+    ],
+    "script": "Travelling? Did you know most people pay way more than they need to for flights, simply because they don\u2019t know where to look?\nThat trip you\u2019ve been putting off because flights seem too expensive might cost half as much if you just know where to look.\nAt Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.\nClick below to see today\u2019s best flight deals for your destination. It\u2019s quick, easy, and could save you a ton of money on your next flight.",
+    "words": 101,
+    "est_seconds": 40
+  },
+  {
+    "id": "flight-finder-pro-v02",
+    "opener": "O1",
+    "cta": "C2",
+    "parts": [
+      "Travelling? Did you know most people pay way more than they need to for flights, simply because they don\u2019t know where to look?",
+      "That trip you\u2019ve been putting off because flights seem too expensive might cost half as much if you just know where to look.",
+      "At Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.",
+      "Find your flight right now. Compare prices in seconds and book the best deal available."
+    ],
+    "script": "Travelling? Did you know most people pay way more than they need to for flights, simply because they don\u2019t know where to look?\nThat trip you\u2019ve been putting off because flights seem too expensive might cost half as much if you just know where to look.\nAt Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.\nFind your flight right now. Compare prices in seconds and book the best deal available.",
+    "words": 90,
+    "est_seconds": 36
+  },
+  {
+    "id": "flight-finder-pro-v03",
+    "opener": "O1",
+    "cta": "C3",
+    "parts": [
+      "Travelling? Did you know most people pay way more than they need to for flights, simply because they don\u2019t know where to look?",
+      "That trip you\u2019ve been putting off because flights seem too expensive might cost half as much if you just know where to look.",
+      "At Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.",
+      "Don\u2019t overpay for flights. Click the link and see exactly how much you could save, today."
+    ],
+    "script": "Travelling? Did you know most people pay way more than they need to for flights, simply because they don\u2019t know where to look?\nThat trip you\u2019ve been putting off because flights seem too expensive might cost half as much if you just know where to look.\nAt Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.\nDon\u2019t overpay for flights. Click the link and see exactly how much you could save, today.",
+    "words": 91,
+    "est_seconds": 36
+  },
+  {
+    "id": "flight-finder-pro-v04",
+    "opener": "O2",
+    "cta": "C1",
+    "parts": [
+      "Booking flights directly through an airline is almost never the best deal. You\u2019re leaving real money on the table every time you travel, there is a better way.",
+      "See the best flight deals available right now for where you want to go. It only takes a few minutes and can save you hundreds of dollars.",
+      "At Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.",
+      "Click below to see today\u2019s best flight deals for your destination. It\u2019s quick, easy, and could save you a ton of money on your next flight."
+    ],
+    "script": "Booking flights directly through an airline is almost never the best deal. You\u2019re leaving real money on the table every time you travel, there is a better way.\nSee the best flight deals available right now for where you want to go. It only takes a few minutes and can save you hundreds of dollars.\nAt Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.\nClick below to see today\u2019s best flight deals for your destination. It\u2019s quick, easy, and could save you a ton of money on your next flight.",
+    "words": 110,
+    "est_seconds": 44
+  },
+  {
+    "id": "flight-finder-pro-v05",
+    "opener": "O2",
+    "cta": "C2",
+    "parts": [
+      "Booking flights directly through an airline is almost never the best deal. You\u2019re leaving real money on the table every time you travel, there is a better way.",
+      "See the best flight deals available right now for where you want to go. It only takes a few minutes and can save you hundreds of dollars.",
+      "At Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.",
+      "Find your flight right now. Compare prices in seconds and book the best deal available."
+    ],
+    "script": "Booking flights directly through an airline is almost never the best deal. You\u2019re leaving real money on the table every time you travel, there is a better way.\nSee the best flight deals available right now for where you want to go. It only takes a few minutes and can save you hundreds of dollars.\nAt Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.\nFind your flight right now. Compare prices in seconds and book the best deal available.",
+    "words": 99,
+    "est_seconds": 40
+  },
+  {
+    "id": "flight-finder-pro-v06",
+    "opener": "O2",
+    "cta": "C3",
+    "parts": [
+      "Booking flights directly through an airline is almost never the best deal. You\u2019re leaving real money on the table every time you travel, there is a better way.",
+      "See the best flight deals available right now for where you want to go. It only takes a few minutes and can save you hundreds of dollars.",
+      "At Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.",
+      "Don\u2019t overpay for flights. Click the link and see exactly how much you could save, today."
+    ],
+    "script": "Booking flights directly through an airline is almost never the best deal. You\u2019re leaving real money on the table every time you travel, there is a better way.\nSee the best flight deals available right now for where you want to go. It only takes a few minutes and can save you hundreds of dollars.\nAt Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.\nDon\u2019t overpay for flights. Click the link and see exactly how much you could save, today.",
+    "words": 100,
+    "est_seconds": 40
+  },
+  {
+    "id": "flight-finder-pro-v07",
+    "opener": "O3",
+    "cta": "C1",
+    "parts": [
+      "Flight deals change every single day. If you\u2019re not checking the right places, you\u2019re overpaying every time you fly.",
+      "We scan hundreds of airlines and booking sites to find you the cheapest available fares. You get the best deal without spending hours searching yourself.",
+      "At Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.",
+      "Click below to see today\u2019s best flight deals for your destination. It\u2019s quick, easy, and could save you a ton of money on your next flight."
+    ],
+    "script": "Flight deals change every single day. If you\u2019re not checking the right places, you\u2019re overpaying every time you fly.\nWe scan hundreds of airlines and booking sites to find you the cheapest available fares. You get the best deal without spending hours searching yourself.\nAt Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.\nClick below to see today\u2019s best flight deals for your destination. It\u2019s quick, easy, and could save you a ton of money on your next flight.",
+    "words": 99,
+    "est_seconds": 40
+  },
+  {
+    "id": "flight-finder-pro-v08",
+    "opener": "O3",
+    "cta": "C2",
+    "parts": [
+      "Flight deals change every single day. If you\u2019re not checking the right places, you\u2019re overpaying every time you fly.",
+      "We scan hundreds of airlines and booking sites to find you the cheapest available fares. You get the best deal without spending hours searching yourself.",
+      "At Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.",
+      "Find your flight right now. Compare prices in seconds and book the best deal available."
+    ],
+    "script": "Flight deals change every single day. If you\u2019re not checking the right places, you\u2019re overpaying every time you fly.\nWe scan hundreds of airlines and booking sites to find you the cheapest available fares. You get the best deal without spending hours searching yourself.\nAt Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.\nFind your flight right now. Compare prices in seconds and book the best deal available.",
+    "words": 88,
+    "est_seconds": 35
+  },
+  {
+    "id": "flight-finder-pro-v09",
+    "opener": "O3",
+    "cta": "C3",
+    "parts": [
+      "Flight deals change every single day. If you\u2019re not checking the right places, you\u2019re overpaying every time you fly.",
+      "We scan hundreds of airlines and booking sites to find you the cheapest available fares. You get the best deal without spending hours searching yourself.",
+      "At Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.",
+      "Don\u2019t overpay for flights. Click the link and see exactly how much you could save, today."
+    ],
+    "script": "Flight deals change every single day. If you\u2019re not checking the right places, you\u2019re overpaying every time you fly.\nWe scan hundreds of airlines and booking sites to find you the cheapest available fares. You get the best deal without spending hours searching yourself.\nAt Flight Finder Pro, we help travelers compare deals and find cheaper flights fast. We make it easy to check routes, compare prices, and get you the best deal.\nDon\u2019t overpay for flights. Click the link and see exactly how much you could save, today.",
+    "words": 89,
+    "est_seconds": 36
+  }
+]

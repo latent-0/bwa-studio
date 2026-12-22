@@ -25,6 +25,10 @@ def prepare():
     for f in SEED_DATA:
         if (SRC / "data" / f).exists():
             shutil.copyfile(SRC / "data" / f, ROOT / "data" / f)
+    # Page copies from 14 Dec 2026, shown until the database has its own version of a file (persist.pull always overwrites them).
+    for src, dest in (("pages", "out"), ("wording", "data/wording")):
+        if (SRC / "seed" / src).exists():
+            shutil.copytree(SRC / "seed" / src, ROOT / dest, dirs_exist_ok=True)
     if (SRC / "data" / "pitch").exists():
         shutil.copytree(SRC / "data" / "pitch", ROOT / "data" / "pitch", dirs_exist_ok=True)
     for f in SEED_FILES:
