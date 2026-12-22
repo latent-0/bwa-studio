@@ -46,7 +46,7 @@ def _ef_daily(start, end):
         r = t.get("reporting", {})
         out.append({"publisher": (cols.get("affiliate") or {}).get("label", ""), "offer": (cols.get("offer") or {}).get("label", ""),
                     "offer_id": str((cols.get("offer") or {}).get("id", "")), "day": day, "clicks": int(r.get("total_click", 0) or 0),
-                    "conv": int(r.get("cv", 0) or 0), "revenue": float(r.get("revenue", 0) or 0), "payout": float(r.get("payout", 0) or 0)})
+                    "conv": int(r.get("cv", 0) or 0), "events": int(r.get("event", 0) or 0), "revenue": float(r.get("revenue", 0) or 0), "payout": float(r.get("payout", 0) or 0)})
     return out, ("" if code == 200 else f"Everflow report: HTTP {code}")
 
 
@@ -118,6 +118,35 @@ def daily(fresh=False):
     c = {"t": time.time(), "made": store.now(), "days": [d.isoformat() for d in days], "publishers": out, "error": err,
          "qs": _qs_from(ef)}
     _set(K_DAILY, c)
+    return c
+
+
+K_NETS, NET_DAYS = "network_daily", 30
+AD_NETWORKS = ["Mondiad", "MGID", "AdMaven", "PropellerAds"]  # the networks the media buyer runs
+
+
+def networks(fresh=False):
+    """The media buyer's daily numbers for each ad network, last NET_DAYS days, from Everflow. Cached for 30 minutes."""
+    c = _get(K_NETS, None)
+    if c and not fresh and time.time() - c.get("t", 0) < 1800:
+        return c
+    today = dt.date.today()
+    days = [(today - dt.timedelta(days=i)).isoformat() for i in range(NET_DAYS - 1, -1, -1)]
+    ef, err = _ef_daily(today - dt.timedelta(days=NET_DAYS - 1), today)
+    if err and c:
+        return c
+    key = lambda n: "".join(ch for ch in n.lower() if ch.isalnum())
+    nets = {n: {m: [0] * len(days) for m in ("clicks", "quotes", "cost", "revenue")} for n in AD_NETWORKS}
+    for r in ef:
+        n = next((n for n in AD_NETWORKS if key(n) in key(r["publisher"])), None)
+        if n is None or r["day"] not in days:
+            continue
+        i = days.index(r["day"])
+        for m, k in (("clicks", "clicks"), ("quotes", "events"), ("cost", "payout"), ("revenue", "revenue")):
+            nets[n][m][i] = round(nets[n][m][i] + r[k], 2)
+    c = {"t": time.time(), "made": store.now(), "days": days, "networks": nets, "error": err}
+    if not err:
+        _set(K_NETS, c)
     return c
 
 

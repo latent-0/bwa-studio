@@ -232,6 +232,14 @@ def ring(done, total):
             f'<text x="27" y="31.5">{done}/{total}</text></svg>')
 
 
+def _networks():
+    try:
+        import ui_networks
+        return ui_networks.section()
+    except Exception:
+        return ""
+
+
 def _scoreboard():
     try:
         import ui_scoreboard
@@ -289,7 +297,7 @@ def dashboard():
     else:
         met, note = '<div class="empty" style="grid-column:1/-1">No runs yet. Open a brand and hit Generate.</div>', ""
     body = (f'<div class="pagehead"><div><h1>Overview</h1><p>Where every brand, publisher and partner is, and what each person needs to do next.</p></div></div>'
-            f'{_scoreboard()}{_overview()}{_golive()}'
+            f'{_scoreboard()}{_networks()}{_overview()}{_golive()}'
             f'<div class="stats"><div class="stat"><span>Brands</span><b>{len(brands)}</b></div><div class="stat"><span>Ready to go live</span><b>{ready}<small>/ {len(brands)}</small></b></div>'
             f'<div class="stat"><span>Live now</span><b>{nlive}<small>/ {len(brands)}</small></b></div>'
             f'<div class="stat"><span>Pages generated</span><b>{m["runs"]}</b></div></div>'

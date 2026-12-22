@@ -63,10 +63,17 @@ def get(parts, query=None):
             scoreboard.campaigns(fresh=True)
             import traffic
             traffic.daily(fresh=True)
+            traffic.networks(fresh=True)
         try:
             return 200, {"ok": True, "scoreboard": ui_scoreboard.scoreboard_html(), "campaigns": ui_scoreboard.campaigns_html()}
         except Exception as ex:
             return 200, {"ok": False, "error": f"Scoreboard could not load: {str(ex)[:160]}"}
+    if parts == ["api", "networks"]:
+        import traffic
+        try:
+            return 200, {"ok": True, **traffic.networks()}
+        except Exception as ex:
+            return 200, {"ok": False, "error": f"Daily numbers could not load: {str(ex)[:160]}"}
     if parts[:2] == ["api", "status"] and len(parts) == 3:
         return 200, _status(parts[2])
     if parts[:2] == ["api", "compliance"] and len(parts) == 3:
