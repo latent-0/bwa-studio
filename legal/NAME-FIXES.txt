@@ -8,3 +8,7 @@ home-service-live/opt-out.html: 1 x 'ACA Doctor' -> 'Home Service Live'
 prime-health-clinic/cookies.html: 1 x 'ACA Doctor|Home Savers' -> 'Prime Health'
 prime-health-clinic/privacy.html: 2 x 'ACA Doctor|Home Savers' -> 'Prime Health'
 refi-llc/terms.html: 1 x 'ACA Doctor' -> 'Refi LLC'
+
+Copied from ussaving.center on 22 Dec 2026. The live Terms page still has both wrong addresses. Legal to confirm.
+us-saving-center/terms.html: section 20 (legal notices) info@bluewingads.com -> info@ussaving.center
+us-saving-center/terms.html: section 24 (arbitration opt out) opt-out@aca.doctor -> opt-out@ussaving.center

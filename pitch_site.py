@@ -61,6 +61,34 @@ TILE = {"final-expense-store": ("tile.jpg", 4), "patriot-insurance": ("hero-stil
         "home-service-live": ("tile.jpg", 60), "christian-insurance": ("tile.jpg", 47), "easy-loan-center": ("tile.jpg", 53)}
 
 
+CHOICE_CSS = (".picks{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.pick{display:flex;flex-direction:column;gap:10px;padding:28px;border-radius:20px;background:#fff;"
+              "border:1px solid rgba(16,24,40,.12);color:inherit;text-decoration:none;transition:transform .3s var(--ease),border-color .3s var(--ease),box-shadow .3s var(--ease)}"
+              ".pick:hover{transform:translateY(-4px);border-color:var(--a);box-shadow:0 18px 40px rgba(7,23,63,.12)}.pick:focus-visible{outline:3px solid var(--a);outline-offset:3px}"
+              ".pick h3{margin:0}.pick p{margin:0;color:var(--mut)}.pick b{margin-top:auto;padding-top:8px;color:var(--a);font-weight:600}#choose{scroll-margin-top:90px}"
+              ".close .box.one{grid-template-columns:1fr;text-align:center}.close .box.one .btn{margin-top:22px}"
+              "@media(max-width:980px){.picks{grid-template-columns:1fr 1fr}}@media(max-width:640px){.picks{grid-template-columns:1fr}.pick{padding:22px}}"
+              "@media(prefers-reduced-motion:reduce){.pick{transition:none}.pick:hover{transform:none}}")
+# keeps the visitor's tracking values (click ID, sub IDs, utm tags) when a card opens the next page
+CHOICE_JS = ("<script>document.querySelectorAll('a.pick').forEach(function(a){try{var u=new URL(a.href);new URLSearchParams(location.search).forEach(function(v,k){"
+             "if(!u.searchParams.has(k))u.searchParams.set(k,v)});a.href=u.toString()}catch(e){}});</script>")
+
+
+def _clicks_only(page, pitch):
+    """A click brand with no phone number: every call button opens the coverage picker (pitch["choices"]), and the callback form is left out."""
+    c, cta = pitch["choices"], e(pitch["cta"])
+    cards = "".join(f'<a class="pick reveal" style="--i:{k % 3}" href="{e(u)}"><h3>{e(t)}</h3><p>{e(b)}</p><b>See options</b></a>' for k, (t, b, u) in enumerate(c["items"]))
+    sec = (f'<section id="choose"><div class="wrap"><div class="head"><span class="eyebrow reveal">{e(c["eyebrow"])}</span><h2 class="reveal" style="--i:1">{e(c["title"])}</h2></div>'
+           f'<div class="picks">{cards}</div></div></section>\n')
+    page = page.replace('<section id="easy">', sec + '<section id="easy">', 1)
+    page = re.sub(r'<a class="tel" href="tel:">.*?</a>', f'<a class="tel" href="#choose">{cta}</a>', page, flags=re.S)
+    page = re.sub(r'<div class="box">(<div><h2>.*?</h2><p>.*?</p>)<a class="bigphone".*?</form></div>',
+                  lambda m: f'<div class="box one">{m.group(1)}<a class="btn light" href="#choose"><span>{cta}</span></a></div>', page, count=1, flags=re.S)
+    page = re.sub(r'(<div class="callbar"><a class="btn" href=")tel:(">).*?</a>', lambda m: f'{m.group(1)}#choose{m.group(2)}<span>{cta}</span></a>', page, flags=re.S)
+    page = re.sub(r'(<a class="btn(?: light)?" href=")tel:(">)<svg class="i"><use href="#i-phone"/></svg>', r'\1#choose\2', page)
+    page = page.replace('<span class="ring"><svg class="i"><use href="#i-phone"/></svg></span>', "", 1)
+    return page.replace("</style>", CHOICE_CSS + "</style>", 1).replace("</body>", CHOICE_JS + "\n</body>", 1)
+
+
 def build_pitch_page(brand, pitch, ringba, everflow, has_file):
     """has_file(name) -> bool tells whether an asset exists in assets/<slug>/."""
     slug = brand["slug"]
@@ -189,7 +217,7 @@ def build_pitch_page(brand, pitch, ringba, everflow, has_file):
         ("aup", "Acceptable Use"), ("cookies", "Cookies"), ("partners", "Marketing Partners")))
     legal = e(brand.get("legal_entity") or "[Legal entity name]")
     desc = e(pitch["eyebrow"] + ". " + pitch["bullets"][0]["b"])
-    return (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+    page = (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
             f'<title>{name} | {e(pitch["hero"])}</title><meta name="description" content="{desc}">\n<script>document.documentElement.className+=" js";</script>\n{FONTS}\n<style>\n{css}\n</style>\n{ringba}\n{everflow}\n</head><body>\n'
             f'{SPRITE}\n<div class="progress"><i></i></div>\n'
             f'<header class="nav-wrap"><div class="nav"><a class="brand" href="#top">{brandlook.nav_logo_html(slug, name, _i(lead_icon))}</a><a class="tel" href="tel:{tel}">{_i("phone")}{num()}</a></div></header>\n'
@@ -204,3 +232,4 @@ def build_pitch_page(brand, pitch, ringba, everflow, has_file):
             + f'<div class="marquee" aria-hidden="true"><div class="track">{marquee}</div></div>\n{compare}\n{bento}\n{steps}\n{free}\n{faq_sec}\n{close}</main>\n'
             f'<footer><div class="wrap"><div class="links">{links}</div><p>&copy; {time.strftime("%Y")} {legal}. {name} is a marketing site that connects consumers with {partners}. See our Marketing Partners page for details. {e(pitch.get("disclaimer", ""))}</p></div></footer>\n'
             f'<div class="callbar"><a class="btn" href="tel:{tel}">{_i("phone")}<span>Call {num()}</span></a></div>\n<script>\n{SCRIPT_JS}\n</script>\n</body></html>')
+    return _clicks_only(page, pitch) if pitch.get("choices") and not digits else page

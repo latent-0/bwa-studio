@@ -1,0 +1,178 @@
+{
+  "source_image": "https://ussaving.center/",
+  "note": "US Saving Center page, built 22 Dec 2026 from the live ussaving.center site and the brand's approved script lines. Sells clicks: buttons go to the coverage picker, which links to the live product pages.",
+  "eyebrow": "Smarter choices for American families",
+  "hero": "One place to compare the coverage your family needs.",
+  "hero_accent_words": 3,
+  "bullets": [
+    {
+      "b": "Start with what matters to you.",
+      "s": "Pick auto, home, health, life or pet coverage and go straight to it."
+    },
+    {
+      "b": "Review your options.",
+      "s": "See what is available before you decide anything."
+    },
+    {
+      "b": "You stay in control.",
+      "s": "Looking at your options does not commit you to a policy."
+    }
+  ],
+  "cta": "See my options",
+  "badges": [
+    "Auto and home",
+    "Health and life",
+    "Pet and final expense",
+    "Made for American families"
+  ],
+  "choices": {
+    "eyebrow": "Choose your coverage",
+    "title": "What would you like to compare today?",
+    "items": [
+      [
+        "Auto insurance",
+        "Coverage for accidents, theft and everyday driving.",
+        "https://ussaving.center/auto-insurance"
+      ],
+      [
+        "Home insurance",
+        "Help protect your home from unexpected damage or loss.",
+        "https://ussaving.center/home-insurance"
+      ],
+      [
+        "Health insurance",
+        "Coverage for doctor visits, prescriptions and care.",
+        "https://ussaving.center/health-insurance"
+      ],
+      [
+        "Term life insurance",
+        "Help protect the people who count on you.",
+        "https://ussaving.center/term-life-insurance"
+      ],
+      [
+        "Final expense",
+        "Help loved ones with end of life costs.",
+        "https://ussaving.center/final-expense"
+      ],
+      [
+        "Pet insurance",
+        "Help with vet bills for illness, injury or emergencies.",
+        "https://ussaving.center/pet-insurance"
+      ]
+    ]
+  },
+  "compare": {
+    "eyebrow": "An easier way to look",
+    "title": "One starting point beats a dozen open tabs.",
+    "good_title": "US Saving Center",
+    "good": [
+      "One place to start",
+      "Six kinds of coverage",
+      "Plain language",
+      "Go straight to what you need",
+      "Decide in your own time"
+    ],
+    "good_stat": "1",
+    "good_label": "place to start",
+    "bad_title": "Searching site by site",
+    "bad": [
+      "Dozens of different websites",
+      "Confusing plan details",
+      "The same questions again and again",
+      "Hard to compare side by side",
+      "Second guessing every choice"
+    ],
+    "bad_stat": 0,
+    "bad_label": ""
+  },
+  "reasons": {
+    "eyebrow": "Why US Saving Center?",
+    "title": "Helping Americans keep more money in their pocket.",
+    "items": [
+      [
+        "Built for everyday Americans",
+        "We help families look at their options and make informed decisions about coverage."
+      ],
+      [
+        "Go straight to it",
+        "Choose a type of coverage and skip the rest."
+      ],
+      [
+        "Clear information",
+        "Read what each kind of coverage is for in plain language."
+      ],
+      [
+        "Compare on your budget",
+        "Look at options with your own monthly budget in mind."
+      ],
+      [
+        "In your own time",
+        "Look around whenever it suits you, on your phone or computer."
+      ],
+      [
+        "Connect with providers",
+        "When you are ready, we connect you with companies that offer the coverage."
+      ],
+      [
+        "Your decision",
+        "You choose whether any option is right for you."
+      ]
+    ]
+  },
+  "steps": {
+    "eyebrow": "How it works",
+    "title": "Reviewing your coverage in three simple steps.",
+    "items": [
+      [
+        "Pick your coverage",
+        "Choose auto, home, health, life, final expense or pet."
+      ],
+      [
+        "Answer a few questions",
+        "Tell us the basics so you see options that relate to you."
+      ],
+      [
+        "Review and decide",
+        "Look over the options and choose what works for your family."
+      ]
+    ]
+  },
+  "free": {
+    "eyebrow": "Less searching",
+    "title": "Coverage questions, without the runaround.",
+    "body": "Insurance can feel like a maze of websites. Start in one place, choose what you want to protect, and go straight to the options for it.",
+    "nos": [
+      "No pressure",
+      "No obligation",
+      "No jargon",
+      "No guesswork"
+    ],
+    "cta": "See my options"
+  },
+  "close": {
+    "title": "Ready to look at your coverage options?",
+    "accent_words": 2,
+    "sub": "Pick a type of coverage to get started.",
+    "form_title": "",
+    "form_cta": "See my options"
+  },
+  "faq": [
+    [
+      "What can I compare here?",
+      "Auto, home, health, term life, final expense and pet insurance."
+    ],
+    [
+      "Is US Saving Center an insurance company?",
+      "No. US Saving Center is a marketing site. We connect you with companies that offer coverage."
+    ],
+    [
+      "Will I see a price straight away?",
+      "It depends on the type of coverage and the provider. Costs vary by provider, location and eligibility."
+    ],
+    [
+      "Do I have to buy anything?",
+      "No. Looking at your options does not commit you to a policy."
+    ]
+  ],
+  "disclaimer": "US Saving Center is a marketing site and is not an insurer. Coverage, availability and costs vary by provider, location and eligibility."
+}
